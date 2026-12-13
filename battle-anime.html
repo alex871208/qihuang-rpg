@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070607">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<title>岐黃勇者傳 · 動漫戰鬥劇場版：正骨武僧 VS 濁淵</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #e6c278;
+    --vermilion: #d13f31;
+    --bg: #070607;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: #f5ebd7;
+    font-family: "Noto Serif TC", "Songti TC", serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .cinema-wrap {
+    width: min(96vw, 1280px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    font-size: 13px;
+    color: #b7aa96;
+    letter-spacing: 0.12em;
+  }
+  .top-meta strong {
+    color: var(--gold);
+    font-size: 15px;
+  }
+  .top-meta a {
+    color: #d9c496;
+    text-decoration: none;
+    border: 1px solid rgba(230,194,120,0.35);
+    padding: 4px 12px;
+    border-radius: 3px;
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 12px;
+  }
+  .top-meta a:hover { background: rgba(230,194,120,0.14); }
+
+  /* ── 16:9 Cinema Stage ── */
+  .stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border: 1px solid rgba(230,194,120,0.38);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 28px 80px rgba(0,0,0,0.92), 0 0 60px rgba(209,63,49,0.12);
+  }
+
+  .stage.shake {
+    animation: camShake 0.48s cubic-bezier(.36,.07,.19,.97);
+  }
+  @keyframes camShake {
+    10%, 90% { transform: translate3d(-6px, 3px, 0) scale(1.01); }
+    20%, 80% { transform: translate3d(8px, -4px, 0) scale(1.02); }
+    30%, 50%, 70% { transform: translate3d(-10px, 5px, 0) scale(1.015); }
+    40%, 60% { transform: translate3d(9px, -3px, 0) scale(1.01); }
+  }
+
+  /* Letterbox bars */
+  .letterbox {
+    position: absolute;
+    left: 0; right: 0;
+    height: 9%;
+    background: #000;
+    z-index: 12;
+    pointer-events: none;
+  }
+  .letterbox.top { top: 0; }
+  .letterbox.bot { bottom: 0; }
+
+  /* Shots */
+  .shot {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: opacity 0.28s ease;
+    z-index: 1;
+  }
+  .shot.active { opacity: 1; z-index: 2; }
+  .shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: center center;
+    will-change: transform, filter;
+  }
+
+  /* Distinct anime camera motions per shot */
+  .shot.active[data-shot="0"] img {
+    animation: camShot0 4.2s ease-out forwards;
+  }
+  @keyframes camShot0 {
+    from { transform: scale(1.02) translate(-1%, 0%); }
+    to   { transform: scale(1.13) translate(2%, -1.5%); }
+  }
+
+  .shot.active[data-shot="1"] img {
+    animation: camShot1 2.9s cubic-bezier(.16,.84,.44,1) forwards;
+  }
+  @keyframes camShot1 {
+    0%   { transform: scale(1.22) translate(-5%, 2%); filter: contrast(1.15); }
+    35%  { transform: scale(1.08) translate(1%, -1%); filter: contrast(1.06); }
+    100% { transform: scale(1.16) translate(4%, 1%); }
+  }
+
+  .shot.active[data-shot="2"] img {
+    animation: camShot2 3.1s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  @keyframes camShot2 {
+    0%   { transform: scale(1.26) translate(4%, -2%); filter: contrast(1.18) saturate(1.15); }
+    50%  { transform: scale(1.1) translate(-1%, 0%); }
+    100% { transform: scale(1.18) translate(-3%, 1.5%); }
+  }
+
+  .shot.active[data-shot="3"] img {
+    animation: camShot3 4.2s cubic-bezier(.12,.8,.28,1) forwards;
+  }
+  @keyframes camShot3 {
+    0%   { transform: scale(1.32) translate(0%, 0%); filter: brightness(1.35) contrast(1.22); }
+    22%  { transform: scale(1.06) translate(0%, 0%); filter: brightness(1.05) contrast(1.08); }
+    100% { transform: scale(1.15) translate(-1.5%, -1%); filter: brightness(1.02); }
+  }
+
+  /* Paused state freezes animations */
+  .stage.paused .shot img { animation-play-state: paused !important; }
+
+  /* Impact flash & B&W frame */
+  .flash {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    pointer-events: none;
+    opacity: 0;
+    background: #fff9e8;
+    transition: opacity 0.09s ease;
+  }
+  .flash.on { opacity: 0.92; }
+  .flash.crimson { background: #c92f22; opacity: 0.55; }
+  .flash.invert {
+    background: transparent;
+    backdrop-filter: invert(1) contrast(2.8) grayscale(1);
+    opacity: 1;
+  }
+
+  /* Canvas FX (speedlines + embers + ink) */
+  #fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  /* Opening Title Card */
+  .title-card {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(10,8,10,0.45), rgba(0,0,0,0.88));
+    text-align: center;
+    transition: opacity 0.45s ease;
+  }
+  .title-card.hidden { opacity: 0; pointer-events: none; }
+  .title-card .kicker {
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.36em;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .title-card h1 {
+    font-size: clamp(32px, 5.2vw, 62px);
+    font-weight: 900;
+    letter-spacing: 0.24em;
+    color: #fff6df;
+    text-shadow: 0 0 36px rgba(230,194,120,0.6), 0 6px 24px #000;
+  }
+  .play-big {
+    margin-top: 26px;
+    padding: 13px 34px;
+    font-family: "Noto Serif TC", serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #fff;
+    background: linear-gradient(180deg, #d84738, #9b241b);
+    border: 1px solid #f5b3a6;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 0 30px rgba(209,63,49,0.65);
+    transition: transform 0.2s, filter 0.2s;
+  }
+  .play-big:hover { transform: scale(1.05); filter: brightness(1.1); }
+
+  /* Anime Subtitle */
+  .subtitle-bar {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: 11.5%;
+    z-index: 13;
+    text-align: center;
+    pointer-events: none;
+  }
+  .subtitle-text {
+    display: inline-block;
+    font-size: clamp(16px, 2.2vw, 25px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #fff8ea;
+    text-shadow:
+      0 2px 0 #000,
+      0 -1px 0 #000,
+      2px 0 0 #000,
+      -2px 0 0 #000,
+      0 4px 18px rgba(0,0,0,0.95);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+  .subtitle-text.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Final Vermilion Stamp */
+  .end-stamp {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(2.8) rotate(-14deg);
+    opacity: 0;
+    z-index: 11;
+    pointer-events: none;
+    border: 4px solid #e6493c;
+    background: rgba(16,8,8,0.86);
+    padding: 12px 30px;
+    font-size: clamp(28px, 4.4vw, 48px);
+    font-weight: 900;
+    letter-spacing: 0.28em;
+    color: #ffe3d4;
+    border-radius: 6px;
+    box-shadow: 0 0 42px rgba(209,63,49,0.75);
+    transition: all 0.3s cubic-bezier(.17,.89,.32,1.25);
+  }
+  .end-stamp.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-7deg);
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: #121012;
+    border: 1px solid rgba(230,194,120,0.26);
+    border-radius: 6px;
+  }
+  .ctrl-btn {
+    background: rgba(230,194,120,0.1);
+    border: 1px solid rgba(230,194,120,0.34);
+    color: #f3e4c3;
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 13px;
+    padding: 7px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .ctrl-btn:hover { background: rgba(230,194,120,0.22); }
+  .ctrl-btn.primary {
+    background: #b83227;
+    border-color: #ee897d;
+    color: #fff;
+  }
+
+  .timeline {
+    flex: 1;
+    min-width: 180px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .seg {
+    position: relative;
+    height: 28px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(230,194,120,0.2);
+    border-radius: 3px;
+    overflow: hidden;
+    cursor: pointer;
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 11px;
+    color: #bdb09c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .seg .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0%;
+    background: linear-gradient(90deg, rgba(209,63,49,0.5), rgba(230,194,120,0.55));
+    z-index: 0;
+  }
+  .seg span { position: relative; z-index: 1; }
+  .seg.active { border-color: var(--gold); color: #fff; }
+</style>
+</head>
+<body>
+  <div class="cinema-wrap">
+    <div class="top-meta">
+      <div><strong>岐黃勇者傳</strong> · 十二月晦朔討伐 PV（動漫分鏡演出）</div>
+      <a href="index.html">← 返回主介面</a>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="letterbox top"></div>
+      <div class="letterbox bot"></div>
+
+      <div class="shot active" data-shot="0"><img src="assets/shot1.jpg" alt="第一幕：藥閣對峙"></div>
+      <div class="shot" data-shot="1"><img src="assets/shot2.jpg" alt="第二幕：藥鋤鎮邪斬"></div>
+      <div class="shot" data-shot="2"><img src="assets/shot3.jpg" alt="第三幕：濁淵疫瘴"></div>
+      <div class="shot" data-shot="3"><img src="assets/shot4.jpg" alt="終幕：八卦奧義・百草焚邪"></div>
+
+      <canvas id="fx-canvas"></canvas>
+      <div class="flash" id="flash"></div>
+
+      <div class="title-card" id="title-card">
+        <div class="kicker">岐黃勇者傳 · 特別演出</div>
+        <h1>正骨武僧 VS 濁淵</h1>
+        <button class="play-big" id="btn-start">▶ 播放動漫短片（14 秒）</button>
+      </div>
+
+      <div class="subtitle-bar">
+        <span class="subtitle-text" id="subtitle"></span>
+      </div>
+      <div class="end-stamp" id="end-stamp">討伐成功</div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn primary" id="btn-play">播放 / 重播</button>
+      <button class="ctrl-btn" id="btn-sfx">音效：開</button>
+      <div class="timeline" id="timeline">
+        <div class="seg" data-jump="0"><div class="fill"></div><span>01 對峙</span></div>
+        <div class="seg" data-jump="1"><div class="fill"></div><span>02 斬擊</span></div>
+        <div class="seg" data-jump="2"><div class="fill"></div><span>03 疫瘴</span></div>
+        <div class="seg" data-jump="3"><div class="fill"></div><span>04 奧義</span></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const stage = document.getElementById("stage");
+  const shots = Array.from(document.querySelectorAll(".shot"));
+  const segs = Array.from(document.querySelectorAll(".seg"));
+  const flashEl = document.getElementById("flash");
+  const titleCard = document.getElementById("title-card");
+  const subtitleEl = document.getElementById("subtitle");
+  const endStamp = document.getElementById("end-stamp");
+  const canvas = document.getElementById("fx-canvas");
+  const ctx = canvas.getContext("2d");
+
+  let sfxOn = true;
+  let audioCtx = null;
+  let timers = [];
+  let speedLines = 0;
+  let particles = [];
+  let totalStart = 0;
+  let playing = false;
+
+  const shotPlan = [
+    { dur: 3800, sub: "「寒濕凝聚，疫氣侵閣——此夜，便由我來鎮壓。」" },
+    { dur: 2700, sub: "絕學・藥鋤「正骨鎮邪斬」！" },
+    { dur: 3000, sub: "「區區凡醫，也敢窺破吾身——濁淵・寒濕疫瘴！」" },
+    { dur: 4300, sub: "奧義展開——「岐黃・百草焚邪」！" }
+  ];
+  const totalDur = shotPlan.reduce((s, x) => s + x.dur, 0);
+
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.floor(r.width));
+    canvas.height = Math.max(1, Math.floor(r.height));
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function initParticles() {
+    particles = Array.from({ length: 42 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 1.4 + Math.random() * 2.8,
+      vx: -0.0008 + Math.random() * 0.0016,
+      vy: -0.0012 - Math.random() * 0.002,
+      color: Math.random() > 0.35 ? "#f5d388" : "#df5a47",
+      a: 0.3 + Math.random() * 0.65
+    }));
+  }
+  initParticles();
+
+  function renderFx() {
+    if (!canvas.width) resize();
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // drifting embers
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.y < -0.04) { p.y = 1.04; p.x = Math.random(); }
+      if (p.x < -0.04) p.x = 1.04;
+      if (p.x > 1.04) p.x = -0.04;
+      ctx.globalAlpha = p.a;
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.shadowBlur = 0;
+
+    // anime speedlines burst
+    if (speedLines > 0.02) {
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.globalAlpha = speedLines * 0.65;
+      ctx.strokeStyle = "#fff4d6";
+      for (let i = 0; i < 42; i++) {
+        const ang = (i / 42) * Math.PI * 2 + Math.random() * 0.06;
+        const r1 = Math.min(w, h) * (0.28 + Math.random() * 0.14);
+        const r2 = Math.max(w, h) * 0.72;
+        ctx.lineWidth = 1 + Math.random() * 2.5;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+        ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2);
+        ctx.stroke();
+      }
+      ctx.restore();
+      speedLines *= 0.94;
+    }
+
+    // update progress bar segments
+    if (playing) {
+      const elapsed = performance.now() - totalStart;
+      let acc = 0;
+      shotPlan.forEach((s, i) => {
+        const fill = segs[i].querySelector(".fill");
+        if (elapsed >= acc + s.dur) fill.style.width = "100%";
+        else if (elapsed <= acc) fill.style.width = "0%";
+        else fill.style.width = (((elapsed - acc) / s.dur) * 100).toFixed(1) + "%";
+        acc += s.dur;
+      });
+    }
+
+    requestAnimationFrame(renderFx);
+  }
+  requestAnimationFrame(renderFx);
+
+  function sfx(type) {
+    if (!sfxOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const t = audioCtx.currentTime;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      if (type === "wind") {
+        o.type = "sine";
+        o.frequency.setValueAtTime(110, t);
+        o.frequency.exponentialRampToValueAtTime(75, t + 1.1);
+        g.gain.setValueAtTime(0.08, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+        o.start(t); o.stop(t + 1.25);
+      } else if (type === "slash") {
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(640, t);
+        o.frequency.exponentialRampToValueAtTime(95, t + 0.28);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        o.start(t); o.stop(t + 0.32);
+      } else if (type === "roar") {
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(135, t);
+        o.frequency.exponentialRampToValueAtTime(42, t + 0.72);
+        g.gain.setValueAtTime(0.15, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.76);
+        o.start(t); o.stop(t + 0.78);
+      } else if (type === "finisher") {
+        o.type = "triangle";
+        o.frequency.setValueAtTime(280, t);
+        o.frequency.exponentialRampToValueAtTime(55, t + 1.1);
+        g.gain.setValueAtTime(0.24, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 1.15);
+        o.start(t); o.stop(t + 1.2);
+      } else if (type === "stamp") {
+        o.type = "triangle";
+        o.frequency.setValueAtTime(190, t);
+        o.frequency.exponentialRampToValueAtTime(52, t + 0.65);
+        g.gain.setValueAtTime(0.22, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.68);
+        o.start(t); o.stop(t + 0.7);
+      }
+    } catch (_) {}
+  }
+
+  function flash(mode = "white", ms = 110) {
+    flashEl.className = "flash " + (mode === "white" ? "on" : mode);
+    setTimeout(() => { flashEl.className = "flash"; }, ms);
+  }
+
+  function shake() {
+    stage.classList.remove("shake");
+    void stage.offsetWidth;
+    stage.classList.add("shake");
+  }
+
+  function showShot(idx) {
+    shots.forEach((s, i) => {
+      s.classList.remove("active");
+      if (i === idx) {
+        void s.offsetWidth;
+        s.classList.add("active");
+      }
+    });
+    segs.forEach((sg, i) => sg.classList.toggle("active", i === idx));
+    subtitleEl.classList.remove("show");
+    setTimeout(() => {
+      subtitleEl.textContent = shotPlan[idx].sub;
+      subtitleEl.classList.add("show");
+    }, 140);
+  }
+
+  function clearTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
+  }
+
+  function playFrom(startIdx = 0) {
+    clearTimers();
+    resize();
+    titleCard.classList.add("hidden");
+    endStamp.classList.remove("show");
+    playing = true;
+
+    let offsetBefore = 0;
+    for (let i = 0; i < startIdx; i++) offsetBefore += shotPlan[i].dur;
+    totalStart = performance.now() - offsetBefore;
+
+    let acc = 0;
+    for (let i = startIdx; i < shotPlan.length; i++) {
+      const idx = i;
+      timers.push(setTimeout(() => {
+        showShot(idx);
+        if (idx === 0) {
+          sfx("wind");
+        } else if (idx === 1) {
+          speedLines = 1.0;
+          flash("white", 95);
+          shake();
+          sfx("slash");
+        } else if (idx === 2) {
+          speedLines = 0.85;
+          flash("crimson", 140);
+          shake();
+          sfx("roar");
+        } else if (idx === 3) {
+          // Real anime impact frame (brief B&W invert -> golden flash)
+          flash("invert", 110);
+          setTimeout(() => flash("white", 160), 110);
+          speedLines = 1.25;
+          shake();
+          sfx("finisher");
+        }
+      }, acc));
+      acc += shotPlan[i].dur;
+    }
+
+    // Victory stamp at climax end
+    timers.push(setTimeout(() => {
+      endStamp.classList.add("show");
+      shake();
+      sfx("stamp");
+      playing = false;
+      segs.forEach(sg => sg.querySelector(".fill").style.width = "100%");
+    }, acc - 950));
+  }
+
+  document.getElementById("btn-start").addEventListener("click", () => playFrom(0));
+  document.getElementById("btn-play").addEventListener("click", () => playFrom(0));
+  document.getElementById("btn-sfx").addEventListener("click", (e) => {
+    sfxOn = !sfxOn;
+    e.target.textContent = sfxOn ? "音效：開" : "音效：關";
+  });
+  segs.forEach(sg => {
+    sg.addEventListener("click", () => playFrom(parseInt(sg.dataset.jump, 10)));
+  });
+</script>
+</body>
+</html>
