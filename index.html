@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="岐黃勇者">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
-<title>岐黃勇者傳 · 陰陽師水墨重製版</title>
+<title>岐黃勇者傳</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -1540,8 +1540,8 @@
   <div class="banner-content">
     <div>
       <div class="brand-kicker">
-        <span class="seal-dot">陰陽師重製</span>
-        <span>中醫師二階國考 · 每日修煉卷</span>
+        <span class="seal-dot">二階國考</span>
+        <span>每日修煉卷</span>
       </div>
       <h1 class="brand-title">岐黃勇者傳</h1>
       <p class="brand-sub" id="banner-sub">載入今日修煉曆…</p>
@@ -1676,8 +1676,8 @@
 
         <div class="panel">
           <div class="panel-title">
-            <span>Bula 筆記進度（範例科目）</span>
-            <small>15 本共 2,710 頁 · 題庫 5,301 題</small>
+            <span>Bula 筆記進度</span>
+            <small>15 本 · 共 2,710 頁</small>
           </div>
           <div class="books-grid">
             <div class="book-pill done">
@@ -1771,11 +1771,11 @@
       </div>
 
       <div class="reader-toolbar" id="drive-toolbar" style="border-color:rgba(74,157,143,0.45); background:rgba(16,22,21,0.88);">
-        <span style="font-family:'Noto Sans TC',sans-serif; font-size:12px; color:#7ce0cf; font-weight:700; white-space:nowrap;">☁ Google Drive 直開</span>
-        <input type="url" id="drive-url-input" class="pdf-select" style="flex:1; min-width:220px;" placeholder="貼上此科目 Bula PDF 的 Google Drive 分享連結（存一次全裝置同步）">
-        <button class="btn-gold" id="btn-drive-save">儲存並開啟</button>
-        <a id="btn-drive-open-ext" class="btn-ghost" href="#" target="_blank" rel="noopener" style="text-decoration:none; display:none;">Drive 另開 ↗</a>
-        <button class="btn-ghost" id="btn-mode-local" title="改用本機 PDF（pdf.js）">改用本機</button>
+        <span style="font-family:'Noto Sans TC',sans-serif; font-size:12px; color:#7ce0cf; font-weight:700; white-space:nowrap;">☁ Bula 雲端書櫃</span>
+        <input type="url" id="drive-url-input" class="pdf-select" style="flex:1; min-width:200px;" placeholder="可選填單本 PDF 連結，預設直接顯示 Bula 資料夾">
+        <button class="btn-gold" id="btn-drive-save">開啟連結</button>
+        <a id="btn-drive-open-ext" class="btn-ghost" href="https://drive.google.com/drive/folders/1M8ayCy_HCMGeCJrfZaA4uhdl57OW3kt5?usp=share_link" target="_blank" rel="noopener" style="text-decoration:none;">在 Drive 開啟 ↗</a>
+        <button class="btn-ghost" id="btn-mode-local">本機 PDF</button>
       </div>
 
       <div class="reader-toolbar" id="local-toolbar" style="display:none;">
@@ -1828,8 +1828,8 @@
   <section class="view" id="view-quiz">
     <div class="panel quiz-box">
       <div class="panel-title">
-        <span>試煉場 · 範例練習題</span>
-        <small>快捷鍵：A–D / 1–4 作答 · E 看解析 · Enter 下一題</small>
+        <span>試煉場</span>
+        <small>A–D / 1–4 作答 · E 解析 · Enter 下一題</small>
       </div>
       <div class="quiz-meta">
         <span id="q-index">第 1 / 3 題</span>
@@ -1849,8 +1849,8 @@
   <section class="view" id="view-flashcard">
     <div class="panel" style="max-width:680px; margin:0 auto;">
       <div class="panel-title">
-        <span>背誦閣 · 翻卡演示</span>
-        <small id="fc-counter">第 1 / 3 張 · 點擊卡片翻面</small>
+        <span>背誦閣</span>
+        <small id="fc-counter">第 1 / 3 張 · 點擊翻面</small>
       </div>
       <div class="card-stage">
         <div class="flashcard" id="flashcard">
@@ -1980,7 +1980,7 @@
   </section>
 
   <footer class="footer-note">
-    岐黃勇者傳 · 陰陽師水墨重製版概念原型 ｜ 四張核心插畫皆為獨立繪製圖檔（非手寫 SVG），資料依 2026-12-13 說明文件整理
+    岐黃勇者傳 · 中醫師二階國考每日修煉系統
   </footer>
 </div>
 
@@ -2590,21 +2590,21 @@
     {
       tag: "核心方劑",
       front: "補中益氣湯",
-      backTag: "組成與功用（示範卡）",
+      backTag: "組成與功用",
       mnemonic: "補中益氣升陽舉陷",
       detail: "組成：黃耆、人參、白朮、炙甘草、當歸、陳皮、升麻、柴胡。\n主治：脾胃氣虛、氣虛發熱、中氣下陷（脫肛、子宮下垂）。"
     },
     {
       tag: "針灸特定穴",
       front: "八會穴 · 臟會／腑會",
-      backTag: "定位與記憶（示範卡）",
+      backTag: "定位與記憶",
       mnemonic: "臟會章門，腑會中脘",
       detail: "章門（足厥陰肝經）：第 11 肋端。\n中脘（任脈）：臍上 4 寸，兼具胃募穴。"
     },
     {
       tag: "核心方劑",
       front: "酸棗仁湯",
-      backTag: "組成與功用（示範卡）",
+      backTag: "組成與功用",
       mnemonic: "酸棗仁湯治虛煩失眠",
       detail: "組成：酸棗仁、甘草、知母、茯苓、川芎。\n功用：養血安神、清熱除煩。主治：肝血不足、虛煩不得眠。"
     }
@@ -3079,7 +3079,10 @@
     if (typeof syncDriveUI === "function") syncDriveUI();
   }
 
-  // ── Google Drive Direct Embed Mode (synced via Firestore game/driveLinks) ──
+  // ── Google Drive Direct Embed Mode (connected to Bula folder + per-book override) ──
+  const BULA_FOLDER_ID = "1M8ayCy_HCMGeCJrfZaA4uhdl57OW3kt5";
+  const BULA_FOLDER_URL = `https://drive.google.com/drive/folders/${BULA_FOLDER_ID}?usp=share_link`;
+  const BULA_FOLDER_EMBED = `https://drive.google.com/embeddedfolderview?id=${BULA_FOLDER_ID}#list`;
   const DRIVE_KEY = "qihuang_rpg_drive_links_v1";
   let driveLinks = {};
   try { driveLinks = JSON.parse(localStorage.getItem(DRIVE_KEY) || "{}") || {}; } catch (_) {}
@@ -3131,13 +3134,14 @@
       pdfDropzone.style.display = "none";
       extBtn.href = viewUrl;
       extBtn.style.display = "inline-flex";
-      labelEl.textContent = `☁ Google Drive 直開：${state.curBook}（已同步至所有裝置）`;
+      labelEl.textContent = `${state.curBook} · 雲端直開`;
     } else {
-      iframe.style.display = "none";
-      iframe.src = "";
-      pdfDropzone.style.display = "block";
-      extBtn.style.display = "none";
-      labelEl.textContent = `尚未綁定「${state.curBook}」的 Google Drive 連結`;
+      if (iframe.src !== BULA_FOLDER_EMBED) iframe.src = BULA_FOLDER_EMBED;
+      iframe.style.display = "block";
+      pdfDropzone.style.display = "none";
+      extBtn.href = BULA_FOLDER_URL;
+      extBtn.style.display = "inline-flex";
+      labelEl.textContent = "已連線 Bula 雲端資料夾 · 點選科目即可開啟";
     }
   }
 

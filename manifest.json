@@ -1,7 +1,7 @@
 {
   "name": "岐黃勇者傳",
   "short_name": "岐黃勇者",
-  "description": "中醫師二階國考每日複習 RPG（陰陽師水墨暗金版）",
+  "description": "中醫師二階國考每日修煉系統",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
