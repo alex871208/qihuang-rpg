@@ -1770,12 +1770,12 @@
         </div>
       </div>
 
-      <div class="reader-toolbar" id="drive-toolbar" style="border-color:rgba(74,157,143,0.45); background:rgba(16,22,21,0.88);">
-        <span style="font-family:'Noto Sans TC',sans-serif; font-size:12px; color:#7ce0cf; font-weight:700; white-space:nowrap;">☁ Bula 雲端書櫃</span>
-        <input type="url" id="drive-url-input" class="pdf-select" style="flex:1; min-width:200px;" placeholder="可選填單本 PDF 連結，預設直接顯示 Bula 資料夾">
-        <button class="btn-gold" id="btn-drive-save">開啟連結</button>
-        <a id="btn-drive-open-ext" class="btn-ghost" href="https://drive.google.com/drive/folders/1M8ayCy_HCMGeCJrfZaA4uhdl57OW3kt5?usp=share_link" target="_blank" rel="noopener" style="text-decoration:none;">在 Drive 開啟 ↗</a>
-        <button class="btn-ghost" id="btn-mode-local">本機 PDF</button>
+      <div class="reader-toolbar" id="drive-toolbar" style="border-color:rgba(74,157,143,0.45); background:rgba(16,22,21,0.88); justify-content:space-between;">
+        <span style="font-family:'Noto Sans TC',sans-serif; font-size:12px; color:#7ce0cf; font-weight:700;" id="drive-cur-title">☁ 直接開啟今日進度檔案</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a id="btn-drive-open-ext" class="btn-ghost" href="#" target="_blank" rel="noopener" style="text-decoration:none;">在 Drive 全螢幕開啟 ↗</a>
+          <button class="btn-ghost" id="btn-mode-local">本機 PDF</button>
+        </div>
       </div>
 
       <div class="reader-toolbar" id="local-toolbar" style="display:none;">
@@ -3079,10 +3079,26 @@
     if (typeof syncDriveUI === "function") syncDriveUI();
   }
 
-  // ── Google Drive Direct Embed Mode (connected to Bula folder + per-book override) ──
+  // ── Direct Bula Google Drive File ID Map (auto-opens today's exact PDF) ──
+  const BULA_DRIVE_IDS = {
+    "內科（舊版）": "1Zqq2M9PGAP8kABOEDxAHG9TPfRnOMXCH",
+    "婦科": "1luBzLlPl6E0vKUT693E1QCcMshVlPzzt",
+    "兒科": "1cgo5lEKmckSzjSQoeD4L-95aEr2byfc9",
+    "針灸上篇": "1fUaZpDAQS7Y-voH7mZK2H3Jh5cpzIxl2",
+    "針灸下篇": "1RmQHTmrmOvtHhJo7KwCV7p0sKZoEGeTb",
+    "傷寒論": "1yu4ocKiFOE1cjEjT-N1txd__wZV_5dDe",
+    "金匱要略": "1kHiUKEdq7p9H1W0mIdPCAXdVyW-JRHSe",
+    "溫病學": "12VmwTRNXCgHtMUXur-E6Rhv5I807PxbF",
+    "證治學（舊版）": "1Q47sEV1e3dTjSZX8JOfu-3VuSHsSo6M_",
+    "診斷學（舊版）": "1gW_KvR3nmuIh_Uvd5lzBKzgqN-lCY-y2",
+    "外科": "13cmCgcz56hhf2yYszKc8s9bP8--rk6qE",
+    "傷科上篇": "1TxOQvqRlBNjytzm3zUMDAyDDotbj0fT-",
+    "傷科下篇": "1nXPAD1kXfgTyEG7iT9Y4LN6DgnQmz88w",
+    "眼科": "1Itv5tM9REpvPjKMC5bW2YXfmM0z6tZ-z",
+    "耳鼻喉科": "1P2xqfddxR97WU_EBSketxWcICRQHeH1h"
+  };
   const BULA_FOLDER_ID = "1M8ayCy_HCMGeCJrfZaA4uhdl57OW3kt5";
   const BULA_FOLDER_URL = `https://drive.google.com/drive/folders/${BULA_FOLDER_ID}?usp=share_link`;
-  const BULA_FOLDER_EMBED = `https://drive.google.com/embeddedfolderview?id=${BULA_FOLDER_ID}#list`;
   const DRIVE_KEY = "qihuang_rpg_drive_links_v1";
   let driveLinks = {};
   try { driveLinks = JSON.parse(localStorage.getItem(DRIVE_KEY) || "{}") || {}; } catch (_) {}
@@ -3095,6 +3111,10 @@
     const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
     if (m2) return m2[1];
     return "";
+  }
+
+  function getActiveBookDriveId(bookName) {
+    return extractDriveId(driveLinks[bookName] || "") || BULA_DRIVE_IDS[bookName] || "";
   }
 
   function setReaderMode(mode) {
@@ -3117,15 +3137,13 @@
   }
 
   function syncDriveUI() {
-    const rawUrl = driveLinks[state.curBook] || "";
-    const input = document.getElementById("drive-url-input");
     const extBtn = document.getElementById("btn-drive-open-ext");
     const iframe = document.getElementById("drive-iframe");
     const labelEl = document.getElementById("pdf-file-label");
-    if (input) input.value = rawUrl;
+    const titleEl = document.getElementById("drive-cur-title");
     if (readerMode !== "drive") return;
 
-    const id = extractDriveId(rawUrl);
+    const id = getActiveBookDriveId(state.curBook);
     if (id) {
       const previewUrl = `https://drive.google.com/file/d/${id}/preview`;
       const viewUrl = `https://drive.google.com/file/d/${id}/view`;
@@ -3134,14 +3152,14 @@
       pdfDropzone.style.display = "none";
       extBtn.href = viewUrl;
       extBtn.style.display = "inline-flex";
-      labelEl.textContent = `${state.curBook} · 雲端直開`;
+      if (titleEl) titleEl.textContent = `☁ 目前閱讀：${state.curBook}（建議從第 ${state.curBookPage + 1} 頁開始）`;
+      labelEl.textContent = `${state.curBook} · 已自動開啟`;
     } else {
-      if (iframe.src !== BULA_FOLDER_EMBED) iframe.src = BULA_FOLDER_EMBED;
       iframe.style.display = "block";
+      iframe.src = `https://drive.google.com/embeddedfolderview?id=${BULA_FOLDER_ID}#list`;
       pdfDropzone.style.display = "none";
       extBtn.href = BULA_FOLDER_URL;
-      extBtn.style.display = "inline-flex";
-      labelEl.textContent = "已連線 Bula 雲端資料夾 · 點選科目即可開啟";
+      labelEl.textContent = "Bula 資料夾";
     }
   }
 
@@ -3149,18 +3167,6 @@
     try { localStorage.setItem(DRIVE_KEY, JSON.stringify(driveLinks)); } catch (_) {}
     if (pushCloud) cloudSync.pushDriveLinks(Object.assign({}, driveLinks));
   }
-
-  document.getElementById("btn-drive-save").addEventListener("click", () => {
-    const url = (document.getElementById("drive-url-input").value || "").trim();
-    if (!url) { delete driveLinks[state.curBook]; saveDriveLinksLocal(true); syncDriveUI(); return; }
-    if (!extractDriveId(url)) {
-      alert("請貼上有效的 Google Drive 檔案分享連結（例如包含 /file/d/xxxx/ 的網址）！");
-      return;
-    }
-    driveLinks[state.curBook] = url;
-    saveDriveLinksLocal(true);
-    syncDriveUI();
-  });
 
   document.getElementById("btn-mode-local").addEventListener("click", () => setReaderMode("local"));
   document.getElementById("btn-mode-drive").addEventListener("click", () => setReaderMode("drive"));
@@ -3274,9 +3280,7 @@
   document.getElementById("btn-pdf-jump-today").addEventListener("click", () => {
     if (readerMode === "drive") {
       syncDriveUI();
-      const id = extractDriveId(driveLinks[state.curBook] || "");
-      if (!id) alert("請先貼上此科目 Bula PDF 的 Google Drive 連結並按「儲存並開啟」！");
-      else alert(`已在上方開啟「${state.curBook}」，請捲動至今日起點：第 ${state.curBookPage + 1} 頁！`);
+      alert(`已直接開啟「${state.curBook}」，請捲動至今日起點：第 ${state.curBookPage + 1} 頁！`);
       return;
     }
     if (!pdfDoc) { alert("請先點擊「📂 選擇 Bula PDF」開啟對應課本！"); return; }
