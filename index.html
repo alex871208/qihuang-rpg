@@ -1445,6 +1445,10 @@
         <div class="label">Bula 進度</div>
         <div class="value" id="bula-chip-val">113 / 2,710</div>
       </div>
+      <div class="stat-chip">
+        <div class="label">跨裝置同步</div>
+        <div class="value" id="sync-status" style="font-size:14px; color:var(--muted);">連線中…</div>
+      </div>
     </div>
   </div>
 </header>
@@ -1796,11 +1800,31 @@
 </div>
 
 <script>
-  // ── State ──
+  // ── State & Stable Cloud Sync Hooks ──
+  const HERO_KEY = "qihuang_rpg_hero_v1";
+  const DEFAULT_HERO = { lv: 12, xp: 285, coins: 365, rev: 1 };
+
+  function loadHeroLocal() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(HERO_KEY) || "null");
+      if (saved && typeof saved.lv === "number") return Object.assign({}, DEFAULT_HERO, saved);
+    } catch (_) {}
+    return Object.assign({}, DEFAULT_HERO);
+  }
+
+  function stableStringify(obj) {
+    if (obj === null || typeof obj !== "object") return JSON.stringify(obj);
+    if (Array.isArray(obj)) return "[" + obj.map(stableStringify).join(",") + "]";
+    const keys = Object.keys(obj).sort();
+    return "{" + keys.map(k => JSON.stringify(k) + ":" + stableStringify(obj[k])).join(",") + "}";
+  }
+
+  const savedHero = loadHeroLocal();
   const state = {
-    lv: 12,
-    xp: 285,
-    coins: 365,
+    lv: savedHero.lv,
+    xp: savedHero.xp,
+    coins: savedHero.coins,
+    rev: savedHero.rev || 1,
     bossHp: 1240,
     bossMaxHp: 1800,
     qIdx: 0,
@@ -1808,6 +1832,28 @@
     qAnswered: false,
     fcIdx: 0
   };
+
+  const cloudSync = {
+    pushHero: () => {},
+    pushDay: () => {},
+    setStatus: (text, color) => {
+      const el = document.getElementById("sync-status");
+      if (el) { el.textContent = text; el.style.color = color; }
+    }
+  };
+
+  function heroSnapshot() {
+    return { lv: state.lv, xp: state.xp, coins: state.coins, rev: state.rev };
+  }
+
+  function persistHero(pushCloud = true) {
+    try { localStorage.setItem(HERO_KEY, JSON.stringify(heroSnapshot())); } catch (_) {}
+    if (pushCloud) {
+      state.rev = (state.rev || 1) + 1;
+      try { localStorage.setItem(HERO_KEY, JSON.stringify(heroSnapshot())); } catch (_) {}
+      cloudSync.pushHero(heroSnapshot());
+    }
+  }
 
   function xpNeed(lv) {
     return 100 + 40 * lv + lv * lv;
@@ -1909,12 +1955,14 @@
     }
   }
 
-  function saveUserLog(dateKey, entry) {
+  function saveUserLog(dateKey, entry, pushCloud = true) {
+    if (pushCloud) entry.rev = (entry.rev || 1) + 1;
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
       saved[dateKey] = entry;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     } catch (_) {}
+    if (pushCloud) cloudSync.pushDay(dateKey, entry);
   }
 
   let dailyLogs = loadLogs();
@@ -2044,14 +2092,16 @@
       moodKey: currentMood,
       pct,
       doneIds,
+      rev: existing.rev || 1,
       note: `今日狀態「${getMoodLabel(currentMood)}」，已完成 ${doneIds.length} / ${quests.length} 項任務（${pct}%）。`,
       tag: `${pct}%`
     };
     dailyLogs[TODAY_KEY] = entry;
-    saveUserLog(TODAY_KEY, entry);
+    saveUserLog(TODAY_KEY, entry, true);
 
     state.xp = Math.max(0, state.xp + (wasDone ? -xp : xp));
     updateHeroHUD();
+    persistHero(true);
     renderTodayQuests();
     renderCalendar();
   }
@@ -2304,6 +2354,7 @@
       state.qCorrect++;
       state.xp += 15;
       updateHeroHUD();
+      persistHero(true);
       document.getElementById("q-score").textContent = `本輪答對：${state.qCorrect} 題`;
     }
     document.getElementById("q-explain").classList.add("show");
@@ -2794,6 +2845,7 @@
     }
     state.coins -= 50;
     updateHeroHUD();
+    persistHero(true);
     const reward = pool[Math.floor(Math.random() * pool.length)];
     out.textContent = `煉丹成功！獲得 ${reward}`;
   });
@@ -2823,7 +2875,7 @@
       await deferredPrompt.userChoice;
       deferredPrompt = null;
     } else {
-      alert("加入桌面／主畫面捷徑：\n• iPhone / iPad（Safari）：點下方「分享」→「加入主畫面」\n• Android / Chrome 電腦版：點網址列右側「安裝」圖示\n• 需先部署至 HTTPS 網址（例如拖曳資料夾到 Netlify Drop）即可跨裝置使用！");
+      alert("加入桌面／主畫面捷徑：\n• iPhone / iPad（Safari）：點下方「分享」→「加入主畫面」\n• Android / Chrome 電腦版：點網址列右側「安裝」圖示\n\n所有裝置開同一個網址並登入相同進度，會自動即時雲端同步！");
     }
   });
 
@@ -2843,6 +2895,128 @@
   renderQuiz();
   renderCard();
   updateBossUI();
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+  import { getFirestore, doc, collection, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCTk3ItChErZ3CXLZwMDYPbNlfncRp-jNg",
+    authDomain: "qihuang-rpg-8832d.firebaseapp.com",
+    projectId: "qihuang-rpg-8832d",
+    storageBucket: "qihuang-rpg-8832d.firebasestorage.app",
+    messagingSenderId: "362276682238",
+    appId: "1:362276682238:web:a7565d8565dd8bbc91e8af"
+  };
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const heroRef = doc(db, "game", "main");
+    const daysCol = collection(db, "days");
+
+    let lastPushedHero = "";
+    const lastPushedDays = new Map();
+
+    cloudSync.pushHero = async (snap) => {
+      const sig = stableStringify(snap);
+      if (sig === lastPushedHero) return;
+      lastPushedHero = sig;
+      cloudSync.setStatus("同步中…", "#f2d48f");
+      try {
+        await setDoc(heroRef, snap, { merge: true });
+        cloudSync.setStatus("已同步", "#7ce0cf");
+      } catch (err) {
+        console.warn("Hero sync failed:", err);
+        cloudSync.setStatus("離線快取", "#ff9c90");
+      }
+    };
+
+    cloudSync.pushDay = async (dateKey, entry) => {
+      const payload = Object.assign({}, entry);
+      const sig = stableStringify(payload);
+      if (sig === lastPushedDays.get(dateKey)) return;
+      lastPushedDays.set(dateKey, sig);
+      cloudSync.setStatus("同步中…", "#f2d48f");
+      try {
+        await setDoc(doc(db, "days", dateKey), payload, { merge: false });
+        cloudSync.setStatus("已同步", "#7ce0cf");
+      } catch (err) {
+        console.warn("Day sync failed:", err);
+        cloudSync.setStatus("離線快取", "#ff9c90");
+      }
+    };
+
+    // Real-time listener: hero profile (rev newer-wins, canonical comparison prevents write loops)
+    onSnapshot(heroRef, (docSnap) => {
+      if (!docSnap.exists()) {
+        cloudSync.pushHero(heroSnapshot());
+        return;
+      }
+      const remote = docSnap.data();
+      const remoteClean = {
+        lv: typeof remote.lv === "number" ? remote.lv : state.lv,
+        xp: typeof remote.xp === "number" ? remote.xp : state.xp,
+        coins: typeof remote.coins === "number" ? remote.coins : state.coins,
+        rev: typeof remote.rev === "number" ? remote.rev : 1
+      };
+      const localClean = heroSnapshot();
+      lastPushedHero = stableStringify(remoteClean);
+
+      if (remoteClean.rev > localClean.rev) {
+        state.lv = remoteClean.lv;
+        state.xp = remoteClean.xp;
+        state.coins = remoteClean.coins;
+        state.rev = remoteClean.rev;
+        persistHero(false);
+        updateHeroHUD();
+      } else if (localClean.rev > remoteClean.rev && stableStringify(localClean) !== stableStringify(remoteClean)) {
+        cloudSync.pushHero(localClean);
+      }
+      cloudSync.setStatus("已同步", "#7ce0cf");
+    }, (err) => {
+      console.warn("Hero listener error:", err);
+      cloudSync.setStatus("離線快取", "#ff9c90");
+    });
+
+    // Real-time listener: daily logs & calendar (rev newer-wins so check AND uncheck sync cleanly!)
+    onSnapshot(daysCol, (querySnap) => {
+      let changed = false;
+      querySnap.forEach((docSnap) => {
+        const key = docSnap.id;
+        const remote = docSnap.data();
+        const local = dailyLogs[key];
+        const remoteRev = typeof remote.rev === "number" ? remote.rev : 1;
+        const localRev = local && typeof local.rev === "number" ? local.rev : 0;
+
+        lastPushedDays.set(key, stableStringify(remote));
+
+        if (!local || remoteRev > localRev) {
+          dailyLogs[key] = remote;
+          saveUserLog(key, remote, false);
+          if (key === TODAY_KEY && remote.moodKey) {
+            currentMood = remote.moodKey;
+            document.querySelectorAll(".mood-btn").forEach(b => b.classList.toggle("active", b.dataset.mood === currentMood));
+            document.getElementById("mood-hint").textContent = moodHints[currentMood] || "";
+          }
+          changed = true;
+        }
+      });
+      if (changed) {
+        renderTodayQuests();
+        renderCalendar();
+        if (typeof selectedCalKey === "string") renderCalDetail(selectedCalKey);
+      }
+      cloudSync.setStatus("已同步", "#7ce0cf");
+    }, (err) => {
+      console.warn("Days listener error:", err);
+      cloudSync.setStatus("離線快取", "#ff9c90");
+    });
+  } catch (err) {
+    console.warn("Firebase init failed:", err);
+    cloudSync.setStatus("離線快取", "#ff9c90");
+  }
 </script>
 </body>
 </html>
