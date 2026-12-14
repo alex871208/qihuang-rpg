@@ -1,4 +1,4 @@
-const CACHE_NAME = "qihuang-rpg-v4";
+const CACHE_NAME = "qihuang-rpg-v5";
 const STATIC_ASSETS = [
   "./assets/hero.jpg",
   "./assets/boss.jpg",

@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <style>
   :root {
     --ink-bg: #121012;
@@ -1417,6 +1418,119 @@
     line-height: 1.65;
     color: #e4d8c5;
   }
+
+  /* ── Built-in Bula PDF Reader ── */
+  .reader-range-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: rgba(210,174,102,0.08);
+    border: 1px solid var(--border-gold);
+    border-radius: 6px;
+    margin-bottom: 14px;
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 13px;
+  }
+
+  .reader-range-bar strong { color: var(--gold-bright); }
+
+  .reader-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: rgba(14,11,13,0.88);
+    border: 1px solid rgba(210,174,102,0.24);
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+
+  .reader-toolbar .btn-ghost,
+  .reader-toolbar .btn-gold,
+  .reader-toolbar .btn-vermilion {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+
+  .pdf-page-input {
+    width: 62px;
+    padding: 6px 8px;
+    text-align: center;
+    background: #121012;
+    border: 1px solid var(--border-gold);
+    border-radius: 4px;
+    color: var(--gold-bright);
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 13px;
+  }
+
+  .pdf-select {
+    padding: 7px 10px;
+    background: #121012;
+    border: 1px solid var(--border-gold);
+    border-radius: 4px;
+    color: var(--parchment);
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 13px;
+  }
+
+  .pdf-stage {
+    position: relative;
+    min-height: 460px;
+    max-height: 78vh;
+    overflow: auto;
+    background: #0d0b0d;
+    border: 1px solid rgba(210,174,102,0.22);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 18px;
+  }
+
+  .pdf-stage.dragover {
+    border-color: var(--gold-bright);
+    background: rgba(210,174,102,0.08);
+  }
+
+  #pdf-canvas {
+    max-width: 100%;
+    height: auto;
+    display: none;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.75);
+    border-radius: 3px;
+    background: #fff;
+  }
+
+  .pdf-dropzone {
+    max-width: 520px;
+    margin: auto;
+    text-align: center;
+    padding: 40px 26px;
+    border: 1.5px dashed rgba(210,174,102,0.42);
+    border-radius: 8px;
+    background: rgba(25,20,23,0.75);
+  }
+
+  .pdf-dropzone h3 {
+    font-size: 20px;
+    color: var(--gold-bright);
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  .pdf-dropzone p {
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
 </style>
 </head>
 <body>
@@ -1457,6 +1571,7 @@
   <nav class="nav-bar" aria-label="主選單">
     <button class="nav-btn active" data-tab="today">今日修煉</button>
     <button class="nav-btn" data-tab="calendar">修行月曆</button>
+    <button class="nav-btn" data-tab="reader">開書閱讀</button>
     <button class="nav-btn" data-tab="quiz">試煉場 <span class="badge">22 錯題</span></button>
     <button class="nav-btn" data-tab="flashcard">背誦閣</button>
     <button class="nav-btn" data-tab="boss">月底 Boss · 濁淵</button>
@@ -1639,6 +1754,50 @@
     </div>
   </section>
 
+  <!-- ═══ TAB: BUILT-IN PDF READER (開書閱讀) ═══ -->
+  <section class="view" id="view-reader">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Bula 內建 PDF 閱讀器</span>
+        <small id="pdf-file-label">尚未開啟檔案 · 本地讀取不上傳，支援 ← / → 翻頁</small>
+      </div>
+
+      <div class="reader-range-bar">
+        <div id="reader-range-text">今日應讀範圍：<strong>計算中…</strong></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select class="pdf-select" id="reader-book-select" aria-label="選擇 Bula 科目"></select>
+          <button class="btn-gold" id="btn-pdf-jump-today">跳至今日起點</button>
+        </div>
+      </div>
+
+      <div class="reader-toolbar">
+        <label class="btn-gold" for="pdf-file-input" style="cursor:pointer;">📂 選擇 Bula PDF</label>
+        <input type="file" id="pdf-file-input" accept="application/pdf" style="display:none;">
+        <button class="btn-ghost" id="btn-pdf-prev">◀ 上一頁</button>
+        <input type="number" class="pdf-page-input" id="pdf-page-num" min="1" value="1">
+        <span style="font-family:'Noto Sans TC',sans-serif; font-size:13px; color:var(--muted);" id="pdf-page-total">/ —</span>
+        <button class="btn-ghost" id="btn-pdf-next">下一頁 ▶</button>
+        <button class="btn-ghost" id="btn-pdf-zoom-out">−</button>
+        <span style="font-family:'Noto Sans TC',sans-serif; font-size:12px; color:var(--muted); min-width:44px; text-align:center;" id="pdf-zoom-label">130%</span>
+        <button class="btn-ghost" id="btn-pdf-zoom-in">＋</button>
+        <button class="btn-ghost" id="btn-pdf-fit">適寬</button>
+        <button class="btn-vermilion" id="btn-pdf-mark-read" style="margin-left:auto;">✓ 標記已讀至此頁</button>
+      </div>
+
+      <div class="pdf-stage" id="pdf-stage">
+        <div class="pdf-dropzone" id="pdf-dropzone">
+          <h3>選擇或拖入 Bula PDF</h3>
+          <p>
+            為了保護教材且避免公開倉庫肥大，PDF <strong>完全在你的手機／平板／電腦本機讀取</strong>，不會上傳到任何伺服器。<br>
+            開啟後可直接跳轉至<strong>今日應讀頁碼範圍</strong>，按「標記已讀至此頁」即可透過 Firebase 同步到所有裝置！
+          </p>
+          <label class="btn-gold" for="pdf-file-input" style="cursor:pointer; display:inline-block;">立即選擇 PDF 檔案</label>
+        </div>
+        <canvas id="pdf-canvas"></canvas>
+      </div>
+    </div>
+  </section>
+
   <!-- ═══ TAB 2: QUIZ ═══ -->
   <section class="view" id="view-quiz">
     <div class="panel quiz-box">
@@ -1802,7 +1961,7 @@
 <script>
   // ── State & Stable Cloud Sync Hooks ──
   const HERO_KEY = "qihuang_rpg_hero_v1";
-  const DEFAULT_HERO = { lv: 12, xp: 285, coins: 365, rev: 1 };
+  const DEFAULT_HERO = { lv: 12, xp: 285, coins: 365, readPages: 113, curBook: "婦科", curBookPage: 27, rev: 1 };
 
   function loadHeroLocal() {
     try {
@@ -1824,6 +1983,9 @@
     lv: savedHero.lv,
     xp: savedHero.xp,
     coins: savedHero.coins,
+    readPages: typeof savedHero.readPages === "number" ? savedHero.readPages : 113,
+    curBook: savedHero.curBook || "婦科",
+    curBookPage: typeof savedHero.curBookPage === "number" ? savedHero.curBookPage : 27,
     rev: savedHero.rev || 1,
     bossHp: 1240,
     bossMaxHp: 1800,
@@ -1843,7 +2005,15 @@
   };
 
   function heroSnapshot() {
-    return { lv: state.lv, xp: state.xp, coins: state.coins, rev: state.rev };
+    return {
+      lv: state.lv,
+      xp: state.xp,
+      coins: state.coins,
+      readPages: state.readPages,
+      curBook: state.curBook,
+      curBookPage: state.curBookPage,
+      rev: state.rev
+    };
   }
 
   function persistHero(pushCloud = true) {
@@ -1871,6 +2041,8 @@
     document.getElementById("xp-bar-fill").style.width = Math.min(100, Math.round((state.xp / curNeed) * 100)) + "%";
     document.getElementById("coin-val").textContent = state.coins;
     document.getElementById("gacha-coins").textContent = state.coins;
+    const chip = document.getElementById("bula-chip-val");
+    if (chip) chip.textContent = `${state.readPages.toLocaleString()} / ${TOTAL_PAGES.toLocaleString()}`;
   }
 
   // ── Navigation ──
@@ -1987,11 +2159,9 @@
   }
 
   function getTodayBasePages() {
-    const remPages = Math.max(0, TOTAL_PAGES - READ_PAGES_BASE);
+    const remPages = Math.max(0, TOTAL_PAGES - state.readPages);
     const remDays = countRemainingWeekdays(TODAY, PHASE1_END);
-    const raw = Math.ceil(remPages / remDays);
-    // 12 月依規則打 8 折，但因落後進度至少顯示攤平建議
-    return raw;
+    return Math.ceil(remPages / remDays);
   }
 
   function buildTodayQuests(moodKey) {
@@ -2041,8 +2211,14 @@
     const basePages = getTodayBasePages();
     const remDays = countRemainingWeekdays(TODAY, PHASE1_END);
     const el = document.getElementById("progress-alert");
-    const pct = ((READ_PAGES_BASE / TOTAL_PAGES) * 100).toFixed(1);
-    el.innerHTML = `<strong>進度提醒（${TODAY_KEY} 更新）：</strong>Bula 已讀 <strong>${READ_PAGES_BASE} / ${TOTAL_PAGES} 頁（${pct}%）</strong>，距 4/13 尚餘約 <strong>${remDays} 個平日</strong>。系統自動攤平後，建議每個平日推進約 <strong>${basePages} 頁/天</strong>。`;
+    const pct = ((state.readPages / TOTAL_PAGES) * 100).toFixed(1);
+    const startP = state.curBookPage + 1;
+    const endP = startP + basePages - 1;
+    el.innerHTML = `<strong>進度提醒（${TODAY_KEY} 更新）：</strong>Bula 已讀 <strong>${state.readPages} / ${TOTAL_PAGES} 頁（${pct}%）</strong>，目前讀到 <strong>${state.curBook} 第 ${state.curBookPage} 頁</strong>；今日建議讀 <strong>第 ${startP}–${endP} 頁</strong>（距 4/13 尚餘 ${remDays} 個平日）。<button class="btn-gold" id="btn-quick-open-pdf" style="margin-left:10px; padding:4px 12px; font-size:12px;">開書讀今日範圍 →</button>`;
+    const qBtn = document.getElementById("btn-quick-open-pdf");
+    if (qBtn) qBtn.addEventListener("click", () => {
+      document.querySelector('.nav-btn[data-tab="reader"]').click();
+    });
   }
 
   function renderTodayQuests() {
@@ -2850,6 +3026,159 @@
     out.textContent = `煉丹成功！獲得 ${reward}`;
   });
 
+  // ── Built-in Bula PDF Reader (pdf.js 3.11.174) ──
+  const BULA_BOOKS = [
+    "內科（舊版）", "婦科", "兒科", "針灸上篇", "針灸下篇",
+    "傷寒論", "金匱要略", "溫病學", "證治學（舊版）", "診斷學（舊版）",
+    "外科", "傷科上篇", "傷科下篇", "眼科", "耳鼻喉科"
+  ];
+  const readerBookSel = document.getElementById("reader-book-select");
+  BULA_BOOKS.forEach(name => {
+    const opt = document.createElement("option");
+    opt.value = name; opt.textContent = name;
+    if (name === state.curBook) opt.selected = true;
+    readerBookSel.appendChild(opt);
+  });
+
+  function updateReaderRangeBar() {
+    const base = getTodayBasePages();
+    const startP = state.curBookPage + 1;
+    const endP = startP + base - 1;
+    document.getElementById("reader-range-text").innerHTML =
+      `今日應讀：<strong>${state.curBook} 第 ${startP}–${endP} 頁</strong>（已讀至此書第 ${state.curBookPage} 頁 · 總計 ${state.readPages} / ${TOTAL_PAGES} 頁）`;
+    readerBookSel.value = state.curBook;
+  }
+
+  let pdfDoc = null;
+  let pdfPageNum = state.curBookPage + 1;
+  let pdfScale = 1.3;
+  let pdfRendering = false;
+  let pdfPending = null;
+  const pdfCanvas = document.getElementById("pdf-canvas");
+  const pdfCtx = pdfCanvas.getContext("2d");
+  const pdfDropzone = document.getElementById("pdf-dropzone");
+  const pdfStage = document.getElementById("pdf-stage");
+
+  function ensurePdfWorker() {
+    if (window.pdfjsLib && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+  }
+
+  function renderPdfPage(num) {
+    if (!pdfDoc) return;
+    pdfRendering = true;
+    pdfDoc.getPage(num).then(page => {
+      const vp = page.getViewport({ scale: pdfScale });
+      pdfCanvas.width = vp.width;
+      pdfCanvas.height = vp.height;
+      return page.render({ canvasContext: pdfCtx, viewport: vp }).promise;
+    }).then(() => {
+      pdfRendering = false;
+      document.getElementById("pdf-page-num").value = num;
+      document.getElementById("pdf-zoom-label").textContent = Math.round(pdfScale * 100) + "%";
+      if (pdfPending !== null) {
+        const next = pdfPending;
+        pdfPending = null;
+        renderPdfPage(next);
+      }
+    }).catch(() => { pdfRendering = false; });
+  }
+
+  function queuePdfPage(num) {
+    if (!pdfDoc) return;
+    const clamped = Math.max(1, Math.min(pdfDoc.numPages, num));
+    pdfPageNum = clamped;
+    if (pdfRendering) pdfPending = clamped;
+    else renderPdfPage(clamped);
+  }
+
+  async function loadPdfFile(file) {
+    if (!file) return;
+    ensurePdfWorker();
+    if (!window.pdfjsLib) {
+      alert("pdf.js 尚未載入完成（需要連網），請稍後再試！");
+      return;
+    }
+    const labelEl = document.getElementById("pdf-file-label");
+    labelEl.textContent = `載入中：${file.name}…`;
+    try {
+      const buf = await file.arrayBuffer();
+      pdfDoc = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      pdfDropzone.style.display = "none";
+      pdfCanvas.style.display = "block";
+      document.getElementById("pdf-page-total").textContent = `/ ${pdfDoc.numPages}`;
+      document.getElementById("pdf-page-num").max = pdfDoc.numPages;
+      labelEl.textContent = `已開啟：${file.name}（共 ${pdfDoc.numPages} 頁）`;
+      queuePdfPage(Math.min(pdfDoc.numPages, state.curBookPage + 1));
+    } catch (err) {
+      console.error(err);
+      labelEl.textContent = "PDF 讀取失敗，請確認檔案未損毀或加密";
+    }
+  }
+
+  document.getElementById("pdf-file-input").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) loadPdfFile(e.target.files[0]);
+  });
+
+  pdfStage.addEventListener("dragover", (e) => { e.preventDefault(); pdfStage.classList.add("dragover"); });
+  pdfStage.addEventListener("dragleave", () => pdfStage.classList.remove("dragover"));
+  pdfStage.addEventListener("drop", (e) => {
+    e.preventDefault();
+    pdfStage.classList.remove("dragover");
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f && f.type === "application/pdf") loadPdfFile(f);
+  });
+
+  readerBookSel.addEventListener("change", () => {
+    state.curBook = readerBookSel.value;
+    updateReaderRangeBar();
+    updateProgressAlert();
+    persistHero(true);
+  });
+
+  document.getElementById("btn-pdf-jump-today").addEventListener("click", () => {
+    if (!pdfDoc) { alert("請先點擊「📂 選擇 Bula PDF」開啟對應課本！"); return; }
+    queuePdfPage(state.curBookPage + 1);
+  });
+  document.getElementById("btn-pdf-prev").addEventListener("click", () => queuePdfPage(pdfPageNum - 1));
+  document.getElementById("btn-pdf-next").addEventListener("click", () => queuePdfPage(pdfPageNum + 1));
+  document.getElementById("pdf-page-num").addEventListener("change", (e) => queuePdfPage(parseInt(e.target.value, 10) || 1));
+  document.getElementById("btn-pdf-zoom-in").addEventListener("click", () => { pdfScale = Math.min(3.0, +(pdfScale + 0.2).toFixed(2)); renderPdfPage(pdfPageNum); });
+  document.getElementById("btn-pdf-zoom-out").addEventListener("click", () => { pdfScale = Math.max(0.6, +(pdfScale - 0.2).toFixed(2)); renderPdfPage(pdfPageNum); });
+  document.getElementById("btn-pdf-fit").addEventListener("click", async () => {
+    if (!pdfDoc) return;
+    const p = await pdfDoc.getPage(pdfPageNum);
+    const vp1 = p.getViewport({ scale: 1 });
+    pdfScale = Math.max(0.6, Math.min(2.6, (pdfStage.clientWidth - 40) / vp1.width));
+    renderPdfPage(pdfPageNum);
+  });
+
+  document.getElementById("btn-pdf-mark-read").addEventListener("click", () => {
+    const newPage = pdfDoc ? pdfPageNum : parseInt(document.getElementById("pdf-page-num").value, 10) || state.curBookPage;
+    const delta = newPage - state.curBookPage;
+    if (delta > 0) {
+      state.readPages = Math.min(TOTAL_PAGES, state.readPages + delta);
+      state.xp += Math.min(80, delta * 3);
+    }
+    state.curBookPage = Math.max(0, newPage);
+    updateHeroHUD();
+    updateProgressAlert();
+    updateReaderRangeBar();
+    persistHero(true);
+    const btn = document.getElementById("btn-pdf-mark-read");
+    btn.textContent = `✓ 已記錄第 ${state.curBookPage} 頁`;
+    setTimeout(() => { btn.textContent = "✓ 標記已讀至此頁"; }, 1800);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const activeReader = document.getElementById("view-reader").classList.contains("active");
+    if (!activeReader || !pdfDoc || e.target.tagName === "INPUT") return;
+    if (e.key === "ArrowLeft") queuePdfPage(pdfPageNum - 1);
+    else if (e.key === "ArrowRight") queuePdfPage(pdfPageNum + 1);
+  });
+
   // ── PWA Install & Service Worker & Hash Deep-Link ──
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
@@ -2880,7 +3209,7 @@
   });
 
   const hashTab = location.hash.replace("#", "");
-  if (["today", "calendar", "quiz", "flashcard", "boss", "gacha"].includes(hashTab)) {
+  if (["today", "calendar", "reader", "quiz", "flashcard", "boss", "gacha"].includes(hashTab)) {
     const targetBtn = document.querySelector(`.nav-btn[data-tab="${hashTab}"]`);
     if (targetBtn) targetBtn.click();
   }
@@ -2889,6 +3218,7 @@
   updateHeroHUD();
   updateBannerDates();
   updateProgressAlert();
+  updateReaderRangeBar();
   renderTodayQuests();
   renderCalendar();
   renderCalDetail(TODAY_KEY);
@@ -2959,6 +3289,9 @@
         lv: typeof remote.lv === "number" ? remote.lv : state.lv,
         xp: typeof remote.xp === "number" ? remote.xp : state.xp,
         coins: typeof remote.coins === "number" ? remote.coins : state.coins,
+        readPages: typeof remote.readPages === "number" ? remote.readPages : state.readPages,
+        curBook: typeof remote.curBook === "string" ? remote.curBook : state.curBook,
+        curBookPage: typeof remote.curBookPage === "number" ? remote.curBookPage : state.curBookPage,
         rev: typeof remote.rev === "number" ? remote.rev : 1
       };
       const localClean = heroSnapshot();
@@ -2968,9 +3301,14 @@
         state.lv = remoteClean.lv;
         state.xp = remoteClean.xp;
         state.coins = remoteClean.coins;
+        state.readPages = remoteClean.readPages;
+        state.curBook = remoteClean.curBook;
+        state.curBookPage = remoteClean.curBookPage;
         state.rev = remoteClean.rev;
         persistHero(false);
         updateHeroHUD();
+        updateProgressAlert();
+        updateReaderRangeBar();
       } else if (localClean.rev > remoteClean.rev && stableStringify(localClean) !== stableStringify(remoteClean)) {
         cloudSync.pushHero(localClean);
       }
