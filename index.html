@@ -1770,7 +1770,15 @@
         </div>
       </div>
 
-      <div class="reader-toolbar">
+      <div class="reader-toolbar" id="drive-toolbar" style="border-color:rgba(74,157,143,0.45); background:rgba(16,22,21,0.88);">
+        <span style="font-family:'Noto Sans TC',sans-serif; font-size:12px; color:#7ce0cf; font-weight:700; white-space:nowrap;">☁ Google Drive 直開</span>
+        <input type="url" id="drive-url-input" class="pdf-select" style="flex:1; min-width:220px;" placeholder="貼上此科目 Bula PDF 的 Google Drive 分享連結（存一次全裝置同步）">
+        <button class="btn-gold" id="btn-drive-save">儲存並開啟</button>
+        <a id="btn-drive-open-ext" class="btn-ghost" href="#" target="_blank" rel="noopener" style="text-decoration:none; display:none;">Drive 另開 ↗</a>
+        <button class="btn-ghost" id="btn-mode-local" title="改用本機 PDF（pdf.js）">改用本機</button>
+      </div>
+
+      <div class="reader-toolbar" id="local-toolbar" style="display:none;">
         <label class="btn-gold" for="pdf-file-input" style="cursor:pointer;">📂 選擇 Bula PDF</label>
         <input type="file" id="pdf-file-input" accept="application/pdf" style="display:none;">
         <button class="btn-ghost" id="btn-pdf-prev">◀ 上一頁</button>
@@ -1781,17 +1789,35 @@
         <span style="font-family:'Noto Sans TC',sans-serif; font-size:12px; color:var(--muted); min-width:44px; text-align:center;" id="pdf-zoom-label">130%</span>
         <button class="btn-ghost" id="btn-pdf-zoom-in">＋</button>
         <button class="btn-ghost" id="btn-pdf-fit">適寬</button>
+        <button class="btn-ghost" id="btn-mode-drive">☁ 切回 Drive</button>
         <button class="btn-vermilion" id="btn-pdf-mark-read" style="margin-left:auto;">✓ 標記已讀至此頁</button>
       </div>
 
+      <div class="reader-toolbar" id="drive-progress-bar" style="padding:8px 12px; justify-content:space-between;">
+        <span style="font-family:'Noto Sans TC',sans-serif; font-size:12px; color:var(--muted);">
+          讀完今日進度後直接填入頁碼記錄（即時同步手機／平板／電腦）：
+        </span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span style="font-family:'Noto Sans TC',sans-serif; font-size:12px; color:var(--muted);">已讀至第</span>
+          <input type="number" class="pdf-page-input" id="drive-read-page-input" min="1" value="27">
+          <span style="font-family:'Noto Sans TC',sans-serif; font-size:12px; color:var(--muted);">頁</span>
+          <button class="btn-vermilion" id="btn-drive-mark-read">✓ 更新進度</button>
+        </div>
+      </div>
+
       <div class="pdf-stage" id="pdf-stage">
+        <iframe id="drive-iframe" title="Google Drive PDF 預覽" style="display:none; width:100%; height:72vh; border:0; border-radius:4px; background:#fff;" allow="autoplay"></iframe>
         <div class="pdf-dropzone" id="pdf-dropzone">
-          <h3>選擇或拖入 Bula PDF</h3>
+          <h3>☁ 直接從 Google Drive 開啟 Bula PDF</h3>
           <p>
-            為了保護教材且避免公開倉庫肥大，PDF <strong>完全在你的手機／平板／電腦本機讀取</strong>，不會上傳到任何伺服器。<br>
-            開啟後可直接跳轉至<strong>今日應讀頁碼範圍</strong>，按「標記已讀至此頁」即可透過 Firebase 同步到所有裝置！
+            只要把該科目 PDF 的 <strong>Google Drive 分享連結</strong>貼在上方並按「儲存並開啟」，<br>
+            之後就能直接在這裡翻閱（<strong>免下載、免拖檔、手機平板電腦同步共用連結</strong>）！<br>
+            <small style="color:#9a8e7f;">提示：請將檔案權限設為「知道連結的人皆可檢視」，或在瀏覽器保持登入你的 Google 帳號。</small>
           </p>
-          <label class="btn-gold" for="pdf-file-input" style="cursor:pointer; display:inline-block;">立即選擇 PDF 檔案</label>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <a class="btn-gold" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener" style="text-decoration:none;">去 Google Drive 複製連結 ↗</a>
+            <label class="btn-ghost" for="pdf-file-input" style="cursor:pointer;">或先開本機 PDF</label>
+          </div>
         </div>
         <canvas id="pdf-canvas"></canvas>
       </div>
@@ -1998,6 +2024,7 @@
   const cloudSync = {
     pushHero: () => {},
     pushDay: () => {},
+    pushDriveLinks: () => {},
     setStatus: (text, color) => {
       const el = document.getElementById("sync-status");
       if (el) { el.textContent = text; el.style.color = color; }
@@ -3047,7 +3074,109 @@
     document.getElementById("reader-range-text").innerHTML =
       `今日應讀：<strong>${state.curBook} 第 ${startP}–${endP} 頁</strong>（已讀至此書第 ${state.curBookPage} 頁 · 總計 ${state.readPages} / ${TOTAL_PAGES} 頁）`;
     readerBookSel.value = state.curBook;
+    const drivePageInput = document.getElementById("drive-read-page-input");
+    if (drivePageInput) drivePageInput.value = endP;
+    if (typeof syncDriveUI === "function") syncDriveUI();
   }
+
+  // ── Google Drive Direct Embed Mode (synced via Firestore game/driveLinks) ──
+  const DRIVE_KEY = "qihuang_rpg_drive_links_v1";
+  let driveLinks = {};
+  try { driveLinks = JSON.parse(localStorage.getItem(DRIVE_KEY) || "{}") || {}; } catch (_) {}
+  let readerMode = "drive";
+
+  function extractDriveId(url) {
+    if (!url) return "";
+    const m1 = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (m1) return m1[1];
+    const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (m2) return m2[1];
+    return "";
+  }
+
+  function setReaderMode(mode) {
+    readerMode = mode;
+    document.getElementById("drive-toolbar").style.display = mode === "drive" ? "flex" : "none";
+    document.getElementById("drive-progress-bar").style.display = mode === "drive" ? "flex" : "none";
+    document.getElementById("local-toolbar").style.display = mode === "local" ? "flex" : "none";
+    if (mode === "drive") {
+      pdfCanvas.style.display = "none";
+      syncDriveUI();
+    } else {
+      document.getElementById("drive-iframe").style.display = "none";
+      if (pdfDoc) {
+        pdfDropzone.style.display = "none";
+        pdfCanvas.style.display = "block";
+      } else {
+        pdfDropzone.style.display = "block";
+      }
+    }
+  }
+
+  function syncDriveUI() {
+    const rawUrl = driveLinks[state.curBook] || "";
+    const input = document.getElementById("drive-url-input");
+    const extBtn = document.getElementById("btn-drive-open-ext");
+    const iframe = document.getElementById("drive-iframe");
+    const labelEl = document.getElementById("pdf-file-label");
+    if (input) input.value = rawUrl;
+    if (readerMode !== "drive") return;
+
+    const id = extractDriveId(rawUrl);
+    if (id) {
+      const previewUrl = `https://drive.google.com/file/d/${id}/preview`;
+      const viewUrl = `https://drive.google.com/file/d/${id}/view`;
+      if (iframe.src !== previewUrl) iframe.src = previewUrl;
+      iframe.style.display = "block";
+      pdfDropzone.style.display = "none";
+      extBtn.href = viewUrl;
+      extBtn.style.display = "inline-flex";
+      labelEl.textContent = `☁ Google Drive 直開：${state.curBook}（已同步至所有裝置）`;
+    } else {
+      iframe.style.display = "none";
+      iframe.src = "";
+      pdfDropzone.style.display = "block";
+      extBtn.style.display = "none";
+      labelEl.textContent = `尚未綁定「${state.curBook}」的 Google Drive 連結`;
+    }
+  }
+
+  function saveDriveLinksLocal(pushCloud = true) {
+    try { localStorage.setItem(DRIVE_KEY, JSON.stringify(driveLinks)); } catch (_) {}
+    if (pushCloud) cloudSync.pushDriveLinks(Object.assign({}, driveLinks));
+  }
+
+  document.getElementById("btn-drive-save").addEventListener("click", () => {
+    const url = (document.getElementById("drive-url-input").value || "").trim();
+    if (!url) { delete driveLinks[state.curBook]; saveDriveLinksLocal(true); syncDriveUI(); return; }
+    if (!extractDriveId(url)) {
+      alert("請貼上有效的 Google Drive 檔案分享連結（例如包含 /file/d/xxxx/ 的網址）！");
+      return;
+    }
+    driveLinks[state.curBook] = url;
+    saveDriveLinksLocal(true);
+    syncDriveUI();
+  });
+
+  document.getElementById("btn-mode-local").addEventListener("click", () => setReaderMode("local"));
+  document.getElementById("btn-mode-drive").addEventListener("click", () => setReaderMode("drive"));
+
+  document.getElementById("btn-drive-mark-read").addEventListener("click", () => {
+    const newPage = parseInt(document.getElementById("drive-read-page-input").value, 10) || state.curBookPage;
+    const delta = newPage - state.curBookPage;
+    if (delta > 0) {
+      state.readPages = Math.min(TOTAL_PAGES, state.readPages + delta);
+      state.xp += Math.min(80, delta * 3);
+    }
+    state.curBookPage = Math.max(0, newPage);
+    updateHeroHUD();
+    updateProgressAlert();
+    updateReaderRangeBar();
+    persistHero(true);
+    const btn = document.getElementById("btn-drive-mark-read");
+    btn.textContent = `✓ 已同步第 ${state.curBookPage} 頁`;
+    setTimeout(() => { btn.textContent = "✓ 更新進度"; }, 1800);
+  });
 
   let pdfDoc = null;
   let pdfPageNum = state.curBookPage + 1;
@@ -3139,6 +3268,13 @@
   });
 
   document.getElementById("btn-pdf-jump-today").addEventListener("click", () => {
+    if (readerMode === "drive") {
+      syncDriveUI();
+      const id = extractDriveId(driveLinks[state.curBook] || "");
+      if (!id) alert("請先貼上此科目 Bula PDF 的 Google Drive 連結並按「儲存並開啟」！");
+      else alert(`已在上方開啟「${state.curBook}」，請捲動至今日起點：第 ${state.curBookPage + 1} 頁！`);
+      return;
+    }
     if (!pdfDoc) { alert("請先點擊「📂 選擇 Bula PDF」開啟對應課本！"); return; }
     queuePdfPage(state.curBookPage + 1);
   });
@@ -3277,6 +3413,28 @@
         cloudSync.setStatus("離線快取", "#ff9c90");
       }
     };
+
+    const driveRef = doc(db, "game", "driveLinks");
+    let lastPushedDrive = "";
+    cloudSync.pushDriveLinks = async (links) => {
+      const sig = stableStringify(links);
+      if (sig === lastPushedDrive) return;
+      lastPushedDrive = sig;
+      try {
+        await setDoc(driveRef, links, { merge: false });
+        cloudSync.setStatus("已同步", "#7ce0cf");
+      } catch (err) {
+        console.warn("Drive links sync failed:", err);
+      }
+    };
+    onSnapshot(driveRef, (snap) => {
+      if (!snap.exists()) return;
+      const remote = snap.data() || {};
+      lastPushedDrive = stableStringify(remote);
+      driveLinks = Object.assign({}, driveLinks, remote);
+      saveDriveLinksLocal(false);
+      if (typeof syncDriveUI === "function") syncDriveUI();
+    });
 
     // Real-time listener: hero profile (rev newer-wins, canonical comparison prevents write loops)
     onSnapshot(heroRef, (docSnap) => {
