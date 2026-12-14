@@ -1,4 +1,4 @@
-const CACHE_NAME = "qihuang-rpg-v1";
+const CACHE_NAME = "qihuang-rpg-v2";
 const ASSETS = [
   "./",
   "./index.html",

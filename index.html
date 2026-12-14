@@ -1188,6 +1188,235 @@
     font-size: 12px;
     color: #7c7166;
   }
+
+  /* ── Monthly Calendar (修行月曆) ── */
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .cal-month-title {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    color: var(--gold-bright);
+  }
+
+  .cal-nav-group {
+    display: flex;
+    gap: 8px;
+  }
+
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 6px;
+    text-align: center;
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 7px;
+  }
+
+  @media (max-width: 640px) {
+    .cal-grid { gap: 4px; }
+    .cal-day { min-height: 64px; padding: 6px 4px; }
+    .cal-pct { font-size: 10px; }
+    .cal-tag { display: none; }
+  }
+
+  .cal-day {
+    min-height: 82px;
+    padding: 8px 9px;
+    background: rgba(14,11,13,0.72);
+    border: 1px solid rgba(210,174,102,0.14);
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+  }
+
+  .cal-day.empty {
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
+  }
+
+  .cal-day:not(.empty):hover {
+    border-color: var(--border-strong);
+    background: rgba(34,27,30,0.88);
+    transform: translateY(-1px);
+  }
+
+  .cal-day.today {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 0 1px rgba(242,212,143,0.5), inset 0 0 18px rgba(210,174,102,0.14);
+  }
+
+  .cal-day.selected {
+    outline: 2px solid var(--vermilion);
+    outline-offset: -1px;
+  }
+
+  .cal-day.done-full {
+    background: linear-gradient(160deg, rgba(74,157,143,0.22), rgba(14,11,13,0.82));
+    border-color: rgba(74,157,143,0.46);
+  }
+
+  .cal-day.done-mid {
+    background: linear-gradient(160deg, rgba(210,174,102,0.18), rgba(14,11,13,0.82));
+    border-color: rgba(210,174,102,0.42);
+  }
+
+  .cal-day.done-low {
+    background: linear-gradient(160deg, rgba(194,59,47,0.26), rgba(14,11,13,0.84));
+    border-color: rgba(228,108,95,0.52);
+  }
+
+  .cal-day.rest {
+    background: rgba(255,255,255,0.03);
+    border-color: rgba(255,255,255,0.08);
+    color: var(--muted);
+  }
+
+  .cal-day.special {
+    background: linear-gradient(160deg, rgba(194,59,47,0.24), rgba(210,174,102,0.18));
+    border-color: var(--gold);
+  }
+
+  .cal-num-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cal-num {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--parchment);
+  }
+
+  .cal-day.today .cal-num { color: var(--gold-bright); }
+  .cal-day.rest .cal-num { color: #8c8276; }
+
+  .cal-mood {
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(0,0,0,0.4);
+    color: var(--muted);
+  }
+
+  .cal-pct {
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--parchment);
+    margin-top: 6px;
+  }
+
+  .cal-day.done-full .cal-pct { color: #7ce0cf; }
+  .cal-day.done-mid .cal-pct { color: var(--gold-bright); }
+  .cal-day.done-low .cal-pct { color: #ff9c90; }
+
+  .cal-tag {
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(210,174,102,0.14);
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .cal-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .leg-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .cal-stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .cal-stat-box {
+    padding: 12px 14px;
+    background: rgba(14,11,13,0.72);
+    border: 1px solid rgba(210,174,102,0.2);
+    border-radius: 5px;
+  }
+
+  .cal-stat-box .l {
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .cal-stat-box .v {
+    margin-top: 2px;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--gold-bright);
+  }
+
+  .cal-detail {
+    margin-top: 18px;
+    padding: 16px 18px;
+    background: rgba(14,11,13,0.82);
+    border: 1px solid var(--border-gold);
+    border-left: 3px solid var(--gold);
+    border-radius: 5px;
+  }
+
+  .cal-detail h3 {
+    font-size: 16px;
+    color: var(--gold-bright);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .cal-detail p {
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #e4d8c5;
+  }
 </style>
 </head>
 <body>
@@ -1201,20 +1430,20 @@
         <span>中醫師二階國考 · 每日修煉卷</span>
       </div>
       <h1 class="brand-title">岐黃勇者傳</h1>
-      <p class="brand-sub">2026-12-13（週日）｜ 週日總複習日 · 不排新頁數，專注錯題重做與週結算</p>
+      <p class="brand-sub" id="banner-sub">載入今日修煉曆…</p>
     </div>
     <div class="banner-chips">
       <div class="stat-chip">
         <div class="label">國考倒數（暫定 2027-06-26）</div>
-        <div class="value" id="exam-countdown">195 天</div>
+        <div class="value" id="exam-countdown">— 天</div>
       </div>
       <div class="stat-chip">
         <div class="label">近三年封印解封</div>
-        <div class="value" id="seal-countdown">164 天</div>
+        <div class="value" id="seal-countdown">— 天</div>
       </div>
       <div class="stat-chip warn">
         <div class="label">Bula 進度</div>
-        <div class="value">113 / 2,710</div>
+        <div class="value" id="bula-chip-val">113 / 2,710</div>
       </div>
     </div>
   </div>
@@ -1223,6 +1452,7 @@
 <div class="app-shell">
   <nav class="nav-bar" aria-label="主選單">
     <button class="nav-btn active" data-tab="today">今日修煉</button>
+    <button class="nav-btn" data-tab="calendar">修行月曆</button>
     <button class="nav-btn" data-tab="quiz">試煉場 <span class="badge">22 錯題</span></button>
     <button class="nav-btn" data-tab="flashcard">背誦閣</button>
     <button class="nav-btn" data-tab="boss">月底 Boss · 濁淵</button>
@@ -1280,49 +1510,16 @@
           </div>
         </div>
 
-        <div class="alert-banner">
-          <strong>進度提醒：</strong>目前 Bula 已讀 <strong>113 頁（4.2%）</strong>，內科 86 頁已全數通關、婦科讀至約第 27 頁。較原定 225 頁落後約 <strong>110 頁</strong>；下週平日建議約 <strong>32 頁/天</strong> 以於 4/13 如期完成第 1 階段。
+        <div class="alert-banner" id="progress-alert">
+          <strong>進度提醒：</strong>計算今日攤平頁數中…
         </div>
 
         <div class="panel">
           <div class="panel-title">
-            <span>今日修煉任務</span>
-            <small id="quest-summary">已完成 2 / 4 項 · 點擊勾選</small>
+            <span id="quest-panel-title">今日修煉任務</span>
+            <small id="quest-summary">載入中…</small>
           </div>
-          <div class="quest-list" id="quest-list">
-            <div class="quest-item done" data-xp="40">
-              <div class="quest-check">✓</div>
-              <div class="quest-body">
-                <div class="quest-name">晨練間隔複習</div>
-                <div class="quest-desc">到期複習 73 題 · 已先完成今日核心批</div>
-              </div>
-              <div class="quest-xp">+40 XP</div>
-            </div>
-            <div class="quest-item done" data-xp="50">
-              <div class="quest-check">✓</div>
-              <div class="quest-body">
-                <div class="quest-name">背誦閣到期卡</div>
-                <div class="quest-desc">核心方劑口訣與針灸特定穴（已累計 202 張）</div>
-              </div>
-              <div class="quest-xp">+50 XP</div>
-            </div>
-            <div class="quest-item" data-xp="65">
-              <div class="quest-check"></div>
-              <div class="quest-body">
-                <div class="quest-name">本週錯題重做（錯題討伐）</div>
-                <div class="quest-desc">22 題到期，需連續答對 2 次方可移出錯題本</div>
-              </div>
-              <div class="quest-xp">+65 XP</div>
-            </div>
-            <div class="quest-item" data-xp="45">
-              <div class="quest-check"></div>
-              <div class="quest-body">
-                <div class="quest-name">週結算與舊科回鍋</div>
-                <div class="quest-desc">內科舊科回溫 · 本週完成度達 ≥80% 可獲 +1 獎勵</div>
-              </div>
-              <div class="quest-xp">+45 XP</div>
-            </div>
-          </div>
+          <div class="quest-list" id="quest-list"></div>
         </div>
 
         <div class="panel">
@@ -1390,6 +1587,50 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TAB 2: CALENDAR (修行月曆) ═══ -->
+  <section class="view" id="view-calendar">
+    <div class="panel">
+      <div class="cal-header">
+        <div>
+          <div class="cal-month-title" id="cal-month-title">2026 年 12 月</div>
+          <div style="font-family:'Noto Sans TC',sans-serif; font-size:12px; color:var(--muted); margin-top:2px;">
+            點擊任一日期檢視完成情形 · 今日勾選會即時同步到月曆
+          </div>
+        </div>
+        <div class="cal-nav-group">
+          <button class="btn-ghost" id="cal-prev">◀ 上月</button>
+          <button class="btn-ghost" id="cal-today">回到本月</button>
+          <button class="btn-ghost" id="cal-next">下月 ▶</button>
+        </div>
+      </div>
+
+      <div class="cal-stats-bar" id="cal-stats-bar">
+        <div class="cal-stat-box"><div class="l">本月已完成日</div><div class="v" id="cal-stat-done">—</div></div>
+        <div class="cal-stat-box"><div class="l">本月平均完成率</div><div class="v" id="cal-stat-avg">—</div></div>
+        <div class="cal-stat-box"><div class="l">低於 60% 警戒日</div><div class="v" id="cal-stat-low" style="color:#ff9c90">—</div></div>
+        <div class="cal-stat-box"><div class="l">目前連勝（紀錄最佳 6 天）</div><div class="v" id="cal-stat-streak">—</div></div>
+      </div>
+
+      <div class="cal-weekdays">
+        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+
+      <div class="cal-legend">
+        <span><i class="leg-dot" style="background:rgba(74,157,143,0.65)"></i>完成（≥85%）</span>
+        <span><i class="leg-dot" style="background:rgba(210,174,102,0.65)"></i>部分完成（60%–84%）</span>
+        <span><i class="leg-dot" style="background:rgba(228,108,95,0.75)"></i>未達標（&lt;60% 扣屬性）</span>
+        <span><i class="leg-dot" style="background:rgba(255,255,255,0.16)"></i>休息／春節</span>
+        <span><i class="leg-dot" style="border:1.5px solid #f2d48f"></i>今日</span>
+      </div>
+
+      <div class="cal-detail" id="cal-detail">
+        <h3 id="cal-detail-title">選擇日期查看詳情</h3>
+        <p id="cal-detail-body"></p>
       </div>
     </div>
   </section>
@@ -1597,36 +1838,412 @@
     });
   });
 
-  // ── Mood Selector ──
+  // ── Live Date, Schedule Rules, Persistence & Monthly Calendar ──
+  const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+  const TOTAL_PAGES = 2710;
+  const READ_PAGES_BASE = 113;
+  const PHASE1_END = new Date(2027, 3, 13); // 2027-04-13
+  const SEAL_OPEN = new Date(2027, 4, 26);  // 2027-05-26
+  const EXAM_DATE = new Date(2027, 5, 26);  // 2027-06-26
+  const STORAGE_KEY = "qihuang_rpg_logs_v1";
+
+  function toDateKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function startOfDay(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
+  function daysBetween(a, b) {
+    return Math.round((startOfDay(b) - startOfDay(a)) / 86400000);
+  }
+
+  function isSpringBreak(d) {
+    const k = toDateKey(d);
+    return k >= "2027-02-01" && k <= "2027-02-07";
+  }
+
+  function isRestDay(d) {
+    return d.getDay() === 6 || isSpringBreak(d);
+  }
+
+  function countRemainingWeekdays(fromDate, endDate) {
+    let cnt = 0;
+    const cur = startOfDay(fromDate);
+    const end = startOfDay(endDate);
+    while (cur <= end) {
+      const dow = cur.getDay();
+      if (dow >= 1 && dow <= 5 && !isSpringBreak(cur)) cnt++;
+      cur.setDate(cur.getDate() + 1);
+    }
+    return Math.max(1, cnt);
+  }
+
+  // Real historical data imported from 岐黃勇者傳 report (2026-12-01 ~ 2026-12-13)
+  const SEED_HISTORY = {
+    "2026-12-01": { mood: "普通", pct: 100, note: "全部完成（內科 15 頁）", tag: "內科15頁" },
+    "2026-12-02": { mood: "好", pct: 50, note: "讀了上半 13 頁，下半 12 頁沒讀", tag: "讀13/25" },
+    "2026-12-03": { mood: "普通", pct: 100, note: "全部完成", tag: "全成" },
+    "2026-12-04": { mood: "普通", pct: 70, note: "複習、卷軸、練習、翻卡都完成，閱讀 16 頁沒讀", tag: "缺閱讀16p" },
+    "2026-12-05": { mood: "休息", pct: null, note: "週六休息日，不排進度", tag: "休息" },
+    "2026-12-06": { mood: "普通", pct: 100, note: "週日複習全部完成", tag: "週日複習" },
+    "2026-12-07": { mood: "好", pct: 100, note: "全部完成（26 頁＋兩次讀後小考）", tag: "26p+小考" },
+    "2026-12-08": { mood: "好", pct: 100, note: "全部完成（26 頁）", tag: "26頁" },
+    "2026-12-09": { mood: "好", pct: 100, note: "全部完成，還多讀 2 頁", tag: "超額+2p" },
+    "2026-12-10": { mood: "普通", pct: 32, note: "只完成 32%（只做了晨練和錯題），婦幼魅 −1", tag: "32% 扣分" },
+    "2026-12-11": { mood: "差", pct: 100, note: "選做的 3 頁讀了，晨練和翻卡完成", tag: "保底全成" },
+    "2026-12-12": { mood: "休息", pct: null, note: "週六休息日，不排進度", tag: "休息" },
+    "2026-12-13": { mood: "好", pct: 100, note: "週日複習全部完成", tag: "週日複習" }
+  };
+
+  function loadLogs() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      return Object.assign({}, SEED_HISTORY, saved);
+    } catch (_) {
+      return Object.assign({}, SEED_HISTORY);
+    }
+  }
+
+  function saveUserLog(dateKey, entry) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      saved[dateKey] = entry;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    } catch (_) {}
+  }
+
+  let dailyLogs = loadLogs();
+  const TODAY = startOfDay(new Date());
+  const TODAY_KEY = toDateKey(TODAY);
+  let currentMood = (dailyLogs[TODAY_KEY] && dailyLogs[TODAY_KEY].moodKey) || "good";
+
+  // Dynamic top banner & countdowns
+  function updateBannerDates() {
+    const dow = WEEKDAYS[TODAY.getDay()];
+    const examLeft = Math.max(0, daysBetween(TODAY, EXAM_DATE));
+    const sealLeft = Math.max(0, daysBetween(TODAY, SEAL_OPEN));
+    document.getElementById("exam-countdown").textContent = `${examLeft} 天`;
+    document.getElementById("seal-countdown").textContent = `${sealLeft} 天`;
+
+    let dayRole = "平日推進日 · 依剩餘頁數自動攤平今日閱讀量";
+    if (isSpringBreak(TODAY)) dayRole = "春節連假 · 不排新進度，安心休息";
+    else if (TODAY.getDay() === 6) dayRole = "週六休息日 · 不排進度，養足精神";
+    else if (TODAY.getDay() === 0) dayRole = "週日總複習日 · 不排新頁數，專注錯題重做與週結算";
+
+    document.getElementById("banner-sub").textContent = `${TODAY_KEY}（週${dow}）｜ ${dayRole}`;
+  }
+
+  function getTodayBasePages() {
+    const remPages = Math.max(0, TOTAL_PAGES - READ_PAGES_BASE);
+    const remDays = countRemainingWeekdays(TODAY, PHASE1_END);
+    const raw = Math.ceil(remPages / remDays);
+    // 12 月依規則打 8 折，但因落後進度至少顯示攤平建議
+    return raw;
+  }
+
+  function buildTodayQuests(moodKey) {
+    const dow = TODAY.getDay();
+    const basePages = getTodayBasePages();
+    const readPages = moodKey === "good" ? basePages : moodKey === "ok" ? Math.max(1, Math.round(basePages * 0.6)) : 0;
+
+    if (isRestDay(TODAY)) {
+      return [
+        { id: "rest-1", name: isSpringBreak(TODAY) ? "春節休養（無強制任務）" : "週六休息日（無強制任務）", desc: "好好休息，保持下週修煉節奏；想多讀可自由翻背誦閣", xp: 20 }
+      ];
+    }
+    if (dow === 0) {
+      return [
+        { id: "sun-1", name: "晨練間隔複習", desc: moodKey === "bad" ? "保底模式：最多 5 題到期複習" : "週日到期複習批次", xp: 40 },
+        { id: "sun-2", name: "背誦閣到期卡", desc: "核心方劑口訣與針灸特定穴（已累計 202 張）", xp: 50 },
+        { id: "sun-3", name: "本週錯題重做（錯題討伐）", desc: "22 題到期，連續答對 2 次移出錯題本", xp: 65 },
+        { id: "sun-4", name: "週結算與舊科回鍋", desc: "完成度 ≥95% +3；≥80% +1；<50% −2", xp: 45 }
+      ];
+    }
+    return [
+      { id: "wd-1", name: "晨練間隔複習", desc: moodKey === "bad" ? "保底模式：到期複習最多 5 題" : "複習到期考古題與前日新背卡片對應題", xp: 40 },
+      {
+        id: "wd-2",
+        name: moodKey === "bad" ? "Bula 閱讀（今日選做）" : `Bula 閱讀進度（${readPages} 頁）`,
+        desc: moodKey === "bad"
+          ? "狀態「差」：閱讀改為選做，不扣完成度"
+          : `婦科接續閱讀約 ${readPages} 頁（原目標 ${basePages} 頁／平日）＋讀後小考`,
+        xp: moodKey === "bad" ? 20 : 80
+      },
+      { id: "wd-3", name: "背誦閣到期卡", desc: "方劑口訣＋針灸特定穴，優先出今日到期卡", xp: 50 },
+      { id: "wd-4", name: "錯題本討伐", desc: "22 題到期，連續答對 2 次方可移出", xp: 55 }
+    ];
+  }
+
+  function getMoodLabel(k) {
+    return k === "good" ? "好" : k === "ok" ? "普通" : "差";
+  }
+
   const moodHints = {
-    good: "「好」照排：週日全套複習",
-    ok: "「普通」打 6 折：優先到期錯題與核心背誦卡",
+    good: "「好」照排：依剩餘平日攤平進度",
+    ok: "「普通」打 6 折：閱讀與任務適度減量",
     bad: "「差」保底模式：只做到期複習（最多 5 題），閱讀改選做"
   };
+
+  function updateProgressAlert() {
+    const basePages = getTodayBasePages();
+    const remDays = countRemainingWeekdays(TODAY, PHASE1_END);
+    const el = document.getElementById("progress-alert");
+    const pct = ((READ_PAGES_BASE / TOTAL_PAGES) * 100).toFixed(1);
+    el.innerHTML = `<strong>進度提醒（${TODAY_KEY} 更新）：</strong>Bula 已讀 <strong>${READ_PAGES_BASE} / ${TOTAL_PAGES} 頁（${pct}%）</strong>，距 4/13 尚餘約 <strong>${remDays} 個平日</strong>。系統自動攤平後，建議每個平日推進約 <strong>${basePages} 頁/天</strong>。`;
+  }
+
+  function renderTodayQuests() {
+    const listEl = document.getElementById("quest-list");
+    const quests = buildTodayQuests(currentMood);
+    const existing = dailyLogs[TODAY_KEY] || {};
+    const doneIds = Array.isArray(existing.doneIds) ? existing.doneIds : [];
+    const dow = WEEKDAYS[TODAY.getDay()];
+    document.getElementById("quest-panel-title").textContent = `今日修煉任務（${TODAY.getMonth() + 1}/${TODAY.getDate()} 週${dow}）`;
+
+    listEl.innerHTML = "";
+    quests.forEach(q => {
+      const isDone = doneIds.includes(q.id);
+      const item = document.createElement("div");
+      item.className = "quest-item" + (isDone ? " done" : "");
+      item.dataset.qid = q.id;
+      item.dataset.xp = q.xp;
+      item.innerHTML = `
+        <div class="quest-check">${isDone ? "✓" : ""}</div>
+        <div class="quest-body">
+          <div class="quest-name">${q.name}</div>
+          <div class="quest-desc">${q.desc}</div>
+        </div>
+        <div class="quest-xp">+${q.xp} XP</div>
+      `;
+      item.addEventListener("click", () => toggleQuest(q.id, q.xp, quests));
+      listEl.appendChild(item);
+    });
+    updateQuestSummary(doneIds.length, quests.length);
+  }
+
+  function updateQuestSummary(doneCount, totalCount) {
+    const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+    document.getElementById("quest-summary").textContent = `已完成 ${doneCount} / ${totalCount} 項（${pct}%）· 點擊勾選`;
+  }
+
+  function toggleQuest(qid, xp, quests) {
+    const existing = dailyLogs[TODAY_KEY] || {};
+    const set = new Set(Array.isArray(existing.doneIds) ? existing.doneIds : []);
+    const wasDone = set.has(qid);
+    if (wasDone) set.delete(qid); else set.add(qid);
+
+    const doneIds = Array.from(set);
+    const pct = Math.round((doneIds.length / quests.length) * 100);
+    const entry = {
+      mood: getMoodLabel(currentMood),
+      moodKey: currentMood,
+      pct,
+      doneIds,
+      note: `今日狀態「${getMoodLabel(currentMood)}」，已完成 ${doneIds.length} / ${quests.length} 項任務（${pct}%）。`,
+      tag: `${pct}%`
+    };
+    dailyLogs[TODAY_KEY] = entry;
+    saveUserLog(TODAY_KEY, entry);
+
+    state.xp = Math.max(0, state.xp + (wasDone ? -xp : xp));
+    updateHeroHUD();
+    renderTodayQuests();
+    renderCalendar();
+  }
+
   document.querySelectorAll(".mood-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mood === currentMood);
     btn.addEventListener("click", () => {
+      currentMood = btn.dataset.mood;
       document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      document.getElementById("mood-hint").textContent = moodHints[btn.dataset.mood];
+      document.getElementById("mood-hint").textContent = moodHints[currentMood];
+      const existing = dailyLogs[TODAY_KEY] || {};
+      const entry = Object.assign({}, existing, { mood: getMoodLabel(currentMood), moodKey: currentMood });
+      if (typeof entry.pct !== "number") entry.pct = 0;
+      dailyLogs[TODAY_KEY] = entry;
+      saveUserLog(TODAY_KEY, entry);
+      renderTodayQuests();
+      renderCalendar();
     });
   });
+  document.getElementById("mood-hint").textContent = moodHints[currentMood];
 
-  // ── Daily Quests ──
-  function updateQuestSummary() {
-    const items = document.querySelectorAll(".quest-item");
-    const done = document.querySelectorAll(".quest-item.done").length;
-    document.getElementById("quest-summary").textContent = `已完成 ${done} / ${items.length} 項 · 點擊勾選`;
+  // ── Monthly Calendar View ──
+  let calYear = TODAY.getFullYear();
+  let calMonth = TODAY.getMonth();
+  let selectedCalKey = TODAY_KEY;
+
+  function renderCalDetail(dateKey) {
+    selectedCalKey = dateKey;
+    const [y, m, d] = dateKey.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    const dow = WEEKDAYS[dt.getDay()];
+    const log = dailyLogs[dateKey];
+    const titleEl = document.getElementById("cal-detail-title");
+    const bodyEl = document.getElementById("cal-detail-body");
+
+    if (dateKey === "2027-06-26") {
+      titleEl.textContent = `${dateKey}（週${dow}）｜ 中醫師二階國考日（暫定）`;
+      bodyEl.textContent = "考選部公告正式日期後，可更新倒數基準。願這半年每日修煉化作試場上的篤定！";
+      return;
+    }
+    if (dateKey === "2027-05-26") {
+      titleEl.textContent = `${dateKey}（週${dow}）｜ 近三年考題封印解封日`;
+      bodyEl.textContent = "113–115 年試題解封，進入國考前最後 31 天整卷實戰衝刺！";
+      return;
+    }
+    if (isSpringBreak(dt)) {
+      titleEl.textContent = `${dateKey}（週${dow}）｜ 春節連假`;
+      bodyEl.textContent = "依排程規則 2/1–2/7 不排新進度，好好放鬆與陪伴家人。";
+      return;
+    }
+    if (log) {
+      const statusText = log.pct === null ? "休息日" : `完成率 ${log.pct}%`;
+      titleEl.textContent = `${dateKey}（週${dow}）｜ 狀態：${log.mood || "—"} · ${statusText}`;
+      bodyEl.textContent = log.note || "已記錄本日修煉進度。";
+      return;
+    }
+    if (dt.getDay() === 6) {
+      titleEl.textContent = `${dateKey}（週六）｜ 休息日`;
+      bodyEl.textContent = "週六固定休息，不排進度。";
+    } else if (dt > TODAY) {
+      const estPages = dt.getDay() === 0 ? "總複習日（不排新頁數）" : `預估平日閱讀約 ${getTodayBasePages()} 頁`;
+      titleEl.textContent = `${dateKey}（週${dow}）｜ 尚未到來`;
+      bodyEl.textContent = `排程預覽：${estPages}。`;
+    } else {
+      titleEl.textContent = `${dateKey}（週${dow}）｜ 尚無紀錄`;
+      bodyEl.textContent = dateKey === TODAY_KEY
+        ? "回到「今日修煉」勾選任務後，這裡會即時更新今天的完成度！"
+        : "這一天沒有留下完成紀錄。";
+    }
   }
-  document.querySelectorAll(".quest-item").forEach(item => {
-    item.addEventListener("click", () => {
-      const wasDone = item.classList.contains("done");
-      item.classList.toggle("done");
-      item.querySelector(".quest-check").textContent = wasDone ? "" : "✓";
-      const delta = parseInt(item.dataset.xp, 10);
-      state.xp = Math.max(0, state.xp + (wasDone ? -delta : delta));
-      updateHeroHUD();
-      updateQuestSummary();
-    });
+
+  function renderCalendar() {
+    document.getElementById("cal-month-title").textContent = `${calYear} 年 ${calMonth + 1} 月`;
+    const grid = document.getElementById("cal-grid");
+    grid.innerHTML = "";
+
+    const first = new Date(calYear, calMonth, 1);
+    const startPad = first.getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+    for (let i = 0; i < startPad; i++) {
+      const blank = document.createElement("div");
+      blank.className = "cal-day empty";
+      grid.appendChild(blank);
+    }
+
+    let studyDays = 0, pctSum = 0, fullDays = 0, lowDays = 0;
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dt = new Date(calYear, calMonth, d);
+      const key = toDateKey(dt);
+      const log = dailyLogs[key];
+      const cell = document.createElement("div");
+      cell.className = "cal-day";
+      if (key === TODAY_KEY) cell.classList.add("today");
+      if (key === selectedCalKey) cell.classList.add("selected");
+
+      let pctText = "";
+      let tagText = "";
+      let moodBadge = "";
+
+      if (key === "2027-06-26") {
+        cell.classList.add("special");
+        pctText = "國考日";
+        tagText = "暫定";
+      } else if (key === "2027-05-26") {
+        cell.classList.add("special");
+        pctText = "解封日";
+        tagText = "113–115題";
+      } else if (isSpringBreak(dt)) {
+        cell.classList.add("rest");
+        pctText = "春節";
+        tagText = "不排進度";
+      } else if (log) {
+        moodBadge = log.mood || "";
+        if (log.pct === null) {
+          cell.classList.add("rest");
+          pctText = "休息";
+          tagText = log.tag || "";
+        } else {
+          studyDays++;
+          pctSum += log.pct;
+          if (log.pct >= 85) { cell.classList.add("done-full"); fullDays++; }
+          else if (log.pct >= 60) { cell.classList.add("done-mid"); }
+          else { cell.classList.add("done-low"); lowDays++; }
+          pctText = `${log.pct}%`;
+          tagText = log.tag || "";
+        }
+      } else if (dt.getDay() === 6) {
+        cell.classList.add("rest");
+        pctText = "休";
+      } else if (dt.getDay() === 0 && dt > TODAY) {
+        tagText = "週日複習";
+      }
+
+      cell.innerHTML = `
+        <div class="cal-num-row">
+          <span class="cal-num">${d}</span>
+          ${moodBadge ? `<span class="cal-mood">${moodBadge}</span>` : ""}
+        </div>
+        <div>
+          <div class="cal-pct">${pctText}</div>
+          ${tagText ? `<div class="cal-tag">${tagText}</div>` : ""}
+        </div>
+      `;
+      cell.addEventListener("click", () => {
+        selectedCalKey = key;
+        renderCalendar();
+        renderCalDetail(key);
+      });
+      grid.appendChild(cell);
+    }
+
+    document.getElementById("cal-stat-done").textContent = `${fullDays} 天`;
+    document.getElementById("cal-stat-avg").textContent = studyDays ? `${Math.round(pctSum / studyDays)}%` : "—";
+    document.getElementById("cal-stat-low").textContent = `${lowDays} 天`;
+
+    // Calculate current streak ending at today or yesterday
+    let streak = 0;
+    const cursor = new Date(TODAY);
+    for (let i = 0; i < 60; i++) {
+      const k = toDateKey(cursor);
+      const lg = dailyLogs[k];
+      if (isRestDay(cursor)) { cursor.setDate(cursor.getDate() - 1); continue; }
+      if (lg && typeof lg.pct === "number" && lg.pct >= 60) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      } else if (i === 0 && (!lg || lg.pct === 0)) {
+        cursor.setDate(cursor.getDate() - 1);
+        continue;
+      } else break;
+    }
+    document.getElementById("cal-stat-streak").textContent = `${streak} 天`;
+  }
+
+  document.getElementById("cal-prev").addEventListener("click", () => {
+    calMonth--;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCalendar();
+  });
+  document.getElementById("cal-next").addEventListener("click", () => {
+    calMonth++;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+  });
+  document.getElementById("cal-today").addEventListener("click", () => {
+    calYear = TODAY.getFullYear();
+    calMonth = TODAY.getMonth();
+    selectedCalKey = TODAY_KEY;
+    renderCalendar();
+    renderCalDetail(TODAY_KEY);
   });
 
   // ── Quiz (Sample TCM Questions) ──
@@ -2203,14 +2820,18 @@
   });
 
   const hashTab = location.hash.replace("#", "");
-  if (["today", "quiz", "flashcard", "boss", "gacha"].includes(hashTab)) {
+  if (["today", "calendar", "quiz", "flashcard", "boss", "gacha"].includes(hashTab)) {
     const targetBtn = document.querySelector(`.nav-btn[data-tab="${hashTab}"]`);
     if (targetBtn) targetBtn.click();
   }
 
   // ── Init ──
   updateHeroHUD();
-  updateQuestSummary();
+  updateBannerDates();
+  updateProgressAlert();
+  renderTodayQuests();
+  renderCalendar();
+  renderCalDetail(TODAY_KEY);
   renderQuiz();
   renderCard();
   updateBossUI();
